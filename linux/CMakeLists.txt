@@ -6,7 +6,7 @@ project(runner LANGUAGES CXX)
 set(BINARY_NAME "file_peek")
 
 # The unique GTK application identifier for this application.
-set(APPLICATION_ID "com.example.file_peek")
+set(APPLICATION_ID "com.lgui-project.file_peek")
 
 cmake_policy(SET CMP0063 NEW)
 
