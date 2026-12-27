@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import '../../../../app/localization/app_localizations.dart';
 class DatabasePreview extends StatefulWidget {
   final String path;
 
@@ -50,9 +51,12 @@ class _DatabasePreviewState extends State<DatabasePreview> {
   @override
   Widget build(BuildContext c) {
     if (error != null) {
+      final errorTitle = AppLocalizations.of(c).display(
+        'Database could not be opened.',
+      );
       return Center(
-        child: Text(
-          'Database could not be opened.\n$error',
+        child: LText(
+          '$errorTitle\n$error',
           textAlign: TextAlign.center,
         ),
       );
@@ -61,7 +65,7 @@ class _DatabasePreviewState extends State<DatabasePreview> {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        const Text(
+        const LText(
           'Tables',
           style: TextStyle(
             fontSize: 18,
@@ -75,7 +79,7 @@ class _DatabasePreviewState extends State<DatabasePreview> {
               leading: const Icon(
                 Icons.table_chart_outlined,
               ),
-              title: Text(t),
+              title: LText(t),
               onTap: () => _showTable(t),
             ),
           ),
@@ -91,7 +95,7 @@ class _DatabasePreviewState extends State<DatabasePreview> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text(table),
+        title: LText(table),
         content: SizedBox(
           width: 700,
           height: 450,
@@ -101,7 +105,7 @@ class _DatabasePreviewState extends State<DatabasePreview> {
               columns: [
                 for (final k in rows.columnNames)
                   DataColumn(
-                    label: Text(k),
+                    label: LText(k),
                   ),
               ],
               rows: [
@@ -110,7 +114,7 @@ class _DatabasePreviewState extends State<DatabasePreview> {
                     cells: [
                       for (final k in rows.columnNames)
                         DataCell(
-                          Text('${r[k] ?? ''}'),
+                          LText('${r[k] ?? ''}'),
                         ),
                     ],
                   ),

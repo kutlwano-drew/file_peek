@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/localization/app_localizations.dart';
 class StructureImportToolbar extends StatelessWidget {
   final String? targetPath;
   final VoidCallback onSelectTarget;
@@ -22,8 +23,10 @@ class StructureImportToolbar extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              targetPath == null ? 'No target directory selected' : 'Target: $targetPath',
+            child: LText(
+              targetPath == null
+                  ? 'No target directory selected'
+                  : AppLocalizations.of(context).t('targetDirectory', {'path': targetPath!}),
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: targetPath == null ? Colors.grey : Colors.white),
             ),
@@ -32,7 +35,7 @@ class StructureImportToolbar extends StatelessWidget {
           ElevatedButton.icon(
             onPressed: onSelectTarget,
             icon: const Icon(Icons.folder_open),
-            label: const Text('Select Target Folder'),
+            label: const LText('Select Target Folder'),
           ),
           const SizedBox(width: 12),
           FilledButton.icon(
@@ -40,10 +43,11 @@ class StructureImportToolbar extends StatelessWidget {
             icon: isGenerating 
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.create_new_folder),
-            label: const Text('Generate on Disk'),
+            label: const LText('Generate on Disk'),
           ),
         ],
       ),
     );
   }
 }
+

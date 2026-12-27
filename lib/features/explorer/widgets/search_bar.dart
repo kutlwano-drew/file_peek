@@ -1,3 +1,4 @@
+import '../../../app/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
@@ -55,7 +56,7 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
           color: Colors.black,
         ),
         decoration: InputDecoration(
-          hintText: 'Search directory...',
+          hintText: AppLocalizations.of(context).display('Search directory...'),
           hintStyle: const TextStyle(
             fontSize: 12,
             color: Color.fromARGB(255, 101, 101, 101),

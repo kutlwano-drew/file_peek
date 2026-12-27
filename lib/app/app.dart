@@ -4,9 +4,9 @@ import 'package:provider/provider.dart';
 
 import 'routes.dart';
 import 'theme/app_theme.dart';
-import 'localization/app_localizations.dart';
 import '../core/services/app_preferences.dart';
 
+import 'localization/app_localizations.dart';
 class FilePeekApp extends StatelessWidget {
   const FilePeekApp({super.key});
 
@@ -23,7 +23,6 @@ class FilePeekApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
 
           locale: locale,
-
           supportedLocales: AppLocalizations.supportedLocales,
 
           localizationsDelegates: const [
@@ -56,7 +55,7 @@ class FilePeekApp extends StatelessWidget {
                             size: 48,
                           ),
                           const SizedBox(height: 16),
-                          const Text(
+                          const LText(
                             'An unexpected UI error occurred',
                             style: TextStyle(
                               color: Colors.white,
@@ -65,7 +64,7 @@ class FilePeekApp extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          Text(
+                          LText(
                             details.exception.toString(),
                             style: const TextStyle(
                               color: Colors.white70,
@@ -90,3 +89,4 @@ class FilePeekApp extends StatelessWidget {
     );
   }
 }
+

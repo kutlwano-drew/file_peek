@@ -1,11 +1,12 @@
 import 'package:country_flags/country_flags.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app/localization/app_localizations.dart';
 import '../../../core/services/app_preferences.dart';
 
+import '../../../app/localization/app_localizations.dart';
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -22,7 +23,7 @@ class SettingsScreen extends StatelessWidget {
               icon: const Icon(Icons.arrow_back),
               tooltip: localization.t('back'),
             ),
-            title: Text(localization.t('settings')),
+            title: LText(localization.t('settings')),
           ),
           body: Center(
             child: ConstrainedBox(
@@ -34,7 +35,16 @@ class SettingsScreen extends StatelessWidget {
                 children: [
                   _SettingsCard(
                     title: localization.t('language'),
-                    icon: Icons.language,
+                    leading: CountryFlag.fromCountryCode(
+                      switch (preferences.languageCode) {
+                        'tn' => 'BW',
+                        'hi' => 'IN',
+                        'ar' => 'SA',
+                        'zh' => 'CN',
+                        _ => 'US',
+                      },
+                      theme: const ImageTheme(width: 28, height: 20),
+                    ),
                     child: _LanguageSelector(
                       preferences: preferences,
                     ),
@@ -45,9 +55,9 @@ class SettingsScreen extends StatelessWidget {
                     icon: Icons.palette_outlined,
                     child: SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: Text(localization.t('light')),
-                      subtitle: Text(
-                        'Use the light appearance throughout File Peek.',
+                      title: LText(localization.t('light')),
+                      subtitle: LText(
+                        localization.t('lightAppearanceSubtitle'),
                       ),
                       value: preferences.themeMode == 'light',
                       onChanged: (value) {
@@ -65,11 +75,11 @@ class SettingsScreen extends StatelessWidget {
                       children: [
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: Text(
+                          title: LText(
                             localization.t('showHiddenFiles'),
                           ),
-                          subtitle: const Text(
-                            'Include dot-files and dot-folders when scanning.',
+                          subtitle: LText(
+                            localization.t('hiddenFilesSubtitle'),
                           ),
                           value: preferences.includeHidden,
                           onChanged: preferences.setHidden,
@@ -98,11 +108,11 @@ class SettingsScreen extends StatelessWidget {
                       children: [
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: Text(
+                          title: LText(
                             localization.t('showLineNumbersSetting'),
                           ),
-                          subtitle: const Text(
-                            'Display line numbers in source-code previews.',
+                          subtitle: LText(
+                            localization.t('lineNumbersSubtitle'),
                           ),
                           value: preferences.showLineNumbers,
                           onChanged: preferences.setLineNumbers,
@@ -129,11 +139,11 @@ class SettingsScreen extends StatelessWidget {
                     icon: Icons.file_upload_outlined,
                     child: SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: Text(
+                      title: LText(
                         localization.t('unicodeTree'),
                       ),
-                      subtitle: const Text(
-                        'Use Unicode box-drawing characters when exporting trees.',
+                      subtitle: LText(
+                        localization.t('unicodeTreeSubtitle'),
                       ),
                       value: preferences.defaultUnicodeTree,
                       onChanged: preferences.setUnicode,
@@ -141,7 +151,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
 
                   _SettingsCard(
-                    title: 'Media preview',
+                    title: localization.t('mediaPreview'),
                     icon: Icons.movie_outlined,
                     child: _SliderSetting(
                       title: localization.t('videoPreviewLimit'),
@@ -168,12 +178,14 @@ class SettingsScreen extends StatelessWidget {
 
 class _SettingsCard extends StatelessWidget {
   final String title;
-  final IconData icon;
+  final IconData? icon;
+  final Widget? leading;
   final Widget child;
 
   const _SettingsCard({
     required this.title,
-    required this.icon,
+    this.icon,
+    this.leading,
     required this.child,
   });
 
@@ -190,12 +202,15 @@ class _SettingsCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
-                  icon,
-                  color: theme.colorScheme.primary,
-                ),
+                if (leading != null)
+                  leading!
+                else
+                  Icon(
+                    icon ?? Icons.settings,
+                    color: theme.colorScheme.primary,
+                  ),
                 const SizedBox(width: 10),
-                Text(
+                LText(
                   title,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
@@ -239,7 +254,7 @@ class _SliderSetting extends StatelessWidget {
       children: [
         SizedBox(
           width: 150,
-          child: Text(title),
+          child: LText(title),
         ),
         Expanded(
           child: Slider(
@@ -253,7 +268,7 @@ class _SliderSetting extends StatelessWidget {
         ),
         SizedBox(
           width: 80,
-          child: Text(
+          child: LText(
             valueLabel,
             textAlign: TextAlign.end,
           ),
@@ -322,7 +337,7 @@ class _LanguageSelector extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Text(language.name),
+              LText(language.name),
             ],
           ),
         );
@@ -330,6 +345,7 @@ class _LanguageSelector extends StatelessWidget {
       onChanged: (value) {
         if (value != null) {
           preferences.setLanguage(value);
+          context.setLocale(Locale(value));
         }
       },
     );
@@ -347,3 +363,4 @@ class _LanguageOption {
     required this.name,
   });
 }
+

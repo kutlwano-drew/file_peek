@@ -17,6 +17,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../widgets/export_progress_dialog.dart';
 
+import '../../../app/localization/app_localizations.dart';
 class ExportProjectDialog extends StatefulWidget {
   final FileNode rootNode;
 
@@ -53,7 +54,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
             children: [
               Icon(Icons.error_outline_rounded, color: Colors.redAccent),
               SizedBox(width: 10),
-              Text(
+              LText(
                 'Export failed',
                 style: TextStyle(
                   color: AppColors.textPrimary,
@@ -63,7 +64,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
               ),
             ],
           ),
-          content: Text(
+          content: LText(
             message,
             style: const TextStyle(
               color: AppColors.textSecondary,
@@ -78,7 +79,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                 foregroundColor: Colors.white,
               ),
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('OK'),
+              child: const LText('OK'),
             ),
           ],
         );
@@ -116,7 +117,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                 size: 28,
               ),
               SizedBox(width: 12),
-              Text(
+              LText(
                 'Export complete',
                 style: TextStyle(
                   color: AppColors.textPrimary,
@@ -132,7 +133,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                const LText(
                   'Your export was successfully created.',
                   style: TextStyle(
                     color: AppColors.textSecondary,
@@ -163,7 +164,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            LText(
                               fileName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -174,7 +175,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            LText(
                               directory,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -207,7 +208,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                   onPressed: () {
                     Navigator.of(dialogContext).pop();
                   },
-                  child: const Text(
+                  child: const LText(
                     'Cancel',
                     style: TextStyle(
                       color: Colors.white,
@@ -235,7 +236,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                     size: 18,
                     color: Colors.white,
                   ),
-                  label: const Text(
+                  label: const LText(
                     'View item location',
                     style: TextStyle(
                       color: Colors.white,
@@ -316,7 +317,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                       color: AppColors.primary,
                     ),
                     const SizedBox(width: 12),
-                    Text(
+                    LText(
                       title,
                       style: const TextStyle(
                         color: AppColors.textPrimary,
@@ -332,7 +333,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      const LText(
                         'Choose a name for your exported file.',
                         style: TextStyle(
                           color: AppColors.textSecondary,
@@ -357,7 +358,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                           if (name == null) {
                             setDialogState(() {
                               validationError =
-                                  'Please enter a valid file name.';
+                                  AppLocalizations.of(dialogContext).display('Please enter a valid file name.');
                             });
                             return;
                           }
@@ -365,8 +366,8 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                           Navigator.of(dialogContext).pop(name);
                         },
                         decoration: InputDecoration(
-                          labelText: 'File name',
-                          hintText: 'Enter a name',
+                          labelText: AppLocalizations.of(context).display('File name'),
+                          hintText: AppLocalizations.of(context).display('Enter a name'),
                           suffixText: '.$extension',
                           labelStyle: const TextStyle(
                             color: AppColors.textSecondary,
@@ -404,7 +405,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                           ),
                           SizedBox(width: 6),
                           Expanded(
-                            child: Text(
+                            child: LText(
                               'You do not need to type the file extension.',
                               style: TextStyle(
                                 color: AppColors.textMuted,
@@ -420,7 +421,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(dialogContext).pop(),
-                    child: const Text(
+                    child: const LText(
                       'Cancel',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
@@ -452,7 +453,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
 
                       Navigator.of(dialogContext).pop(name);
                     },
-                    child: const Text(
+                    child: const LText(
                       'Continue',
                       style: TextStyle(fontWeight: FontWeight.w700),
                     ),
@@ -753,7 +754,9 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
         fileName = await _askForFileName(
           extension: _format,
           suggestedName: suggestedName,
-          title: _format == 'pdf' ? 'Name your PDF' : 'Name your text file',
+          title: _format == 'pdf'
+              ? AppLocalizations.of(context).display('Name your PDF')
+              : AppLocalizations.of(context).display('Name your text file'),
         );
 
         if (fileName == null) {
@@ -885,7 +888,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: LText(
                 message,
                 style: const TextStyle(
                   color: Colors.white,
@@ -909,7 +912,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
 
   Widget _buildTooltip({required String message}) {
     return Tooltip(
-      message: message,
+      message: AppLocalizations.of(context).display(message),
       waitDuration: const Duration(milliseconds: 350),
       showDuration: const Duration(seconds: 5),
       child: const Icon(
@@ -929,7 +932,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
     final selected = _format == value;
 
     return Tooltip(
-      message: tooltip,
+      message: AppLocalizations.of(context).display(tooltip),
       waitDuration: const Duration(milliseconds: 350),
       child: ChoiceChip(
         avatar: Icon(
@@ -937,7 +940,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
           size: 16,
           color: selected ? Colors.white : AppColors.textSecondary,
         ),
-        label: Text(
+        label: LText(
           label,
           style: TextStyle(
             color: selected ? Colors.white : AppColors.textPrimary,
@@ -970,7 +973,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
 
     return Expanded(
       child: Tooltip(
-        message: description,
+        message: AppLocalizations.of(context).display(description),
         waitDuration: const Duration(milliseconds: 350),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -1009,7 +1012,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      LText(
                         title,
                         style: const TextStyle(
                           color: AppColors.textPrimary,
@@ -1018,7 +1021,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                         ),
                       ),
                       const SizedBox(height: 5),
-                      Text(
+                      LText(
                         description,
                         style: const TextStyle(
                           color: AppColors.textSecondary,
@@ -1046,7 +1049,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
 
     return Expanded(
       child: Tooltip(
-        message: description,
+        message: AppLocalizations.of(context).display(description),
         waitDuration: const Duration(milliseconds: 350),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -1084,7 +1087,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      LText(
                         title,
                         style: const TextStyle(
                           color: Colors.black87,
@@ -1093,7 +1096,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                         ),
                       ),
                       const SizedBox(height: 5),
-                      Text(
+                      LText(
                         description,
                         style: const TextStyle(
                           color: Colors.black54,
@@ -1125,7 +1128,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
         children: [
           Icon(Icons.file_download_rounded, color: AppColors.primary, size: 23),
           SizedBox(width: 10),
-          Text(
+          LText(
             'Export Project Documentation',
             style: TextStyle(
               color: AppColors.textPrimary,
@@ -1141,7 +1144,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              const LText(
                 'Choose how you want your project exported.',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
               ),
@@ -1149,7 +1152,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
 
               Row(
                 children: [
-                  const Text(
+                  const LText(
                     'Export format',
                     style: TextStyle(
                       color: AppColors.textPrimary,
@@ -1196,7 +1199,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
 
               Row(
                 children: [
-                  const Text(
+                  const LText(
                     'What should be exported?',
                     style: TextStyle(
                       color: AppColors.textPrimary,
@@ -1237,7 +1240,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                 const SizedBox(height: 20),
                 Row(
                   children: [
-                    const Text(
+                    const LText(
                       'Contents layout',
                       style: TextStyle(
                         color: AppColors.textPrimary,
@@ -1277,7 +1280,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
 
                 Row(
                   children: [
-                    const Text(
+                    const LText(
                       'Save location',
                       style: TextStyle(
                         color: AppColors.textPrimary,
@@ -1313,8 +1316,8 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                       ),
                       const SizedBox(width: 9),
                       Expanded(
-                        child: Text(
-                          _selectedTargetDirectory ?? 'No folder selected yet',
+                        child: LText(
+                          _selectedTargetDirectory ?? AppLocalizations.of(context).display('No folder selected yet'),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -1336,7 +1339,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                                   });
                                 }
                               },
-                        child: const Text('Choose folder'),
+                        child: const LText('Choose folder'),
                       ),
                     ],
                   ),
@@ -1366,7 +1369,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
+                        child: LText(
                           _statusMessage,
                           style: const TextStyle(
                             color: AppColors.textSecondary,
@@ -1385,7 +1388,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
       actions: [
         TextButton(
           onPressed: _isProcessing ? null : () => Navigator.of(context).pop(),
-          child: const Text(
+          child: const LText(
             'Cancel',
             style: TextStyle(color: AppColors.textSecondary),
           ),
@@ -1401,7 +1404,7 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
           ),
           onPressed: _isProcessing ? null : _handleStartGeneration,
           icon: const Icon(Icons.rocket_launch_rounded, size: 17),
-          label: const Text(
+          label: const LText(
             'Start Generation',
             style: TextStyle(fontWeight: FontWeight.w700),
           ),
@@ -1410,3 +1413,4 @@ class _ExportProjectDialogState extends State<ExportProjectDialog> {
     );
   }
 }
+

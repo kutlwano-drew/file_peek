@@ -1,7 +1,7 @@
 name: file_peek
 description: "A new Flutter project."
-publish_to: 'none'
-version: 1.0.0+1
+publish_to: "none"
+version: 1.0.0
 
 environment:
   sdk: ^3.11.4
@@ -37,6 +37,7 @@ dependencies:
   flutter_html: ^3.0.0
   syncfusion_flutter_pdf: ^33.2.13
   printing: ^5.14.3
+  easy_localization: ^3.0.8
 
 dev_dependencies:
   flutter_test:
@@ -54,6 +55,8 @@ flutter:
     - assets/fonts/GoogleSans-Medium.ttf
     - assets/fonts/GoogleSans-Bold.ttf
     - assets/fonts/DejaVuSansMono.ttf
+    - assets/translations/
+    - assets/docs/
 
 flutter_launcher_icons:
   image_path: "assets/images/filepeek.png"

@@ -5,6 +5,7 @@ import '../../../core/models/file_node.dart';
 import '../../../core/services/clipboard_service.dart';
 import 'preview/preview_type.dart';
 
+import '../../../app/localization/app_localizations.dart';
 class PreviewToolbar extends StatelessWidget {
   final FileNode? selectedNode;
   final String? fileContent;
@@ -35,8 +36,11 @@ class PreviewToolbar extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              '${selectedNode!.name} — ${type.label}',
+            child: LText(
+              AppLocalizations.of(context).t('selectedPreviewTitle', {
+                'name': selectedNode!.name,
+                'type': AppLocalizations.of(context).display(type.label),
+              }),
               style: const TextStyle(
                 color: foregroundColor,
                 fontWeight: FontWeight.w700,
@@ -46,14 +50,14 @@ class PreviewToolbar extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Flexible(
-            child: Text(
+            child: LText(
               selectedNode!.path,
               style: const TextStyle(color: Colors.white70, fontSize: 11),
               overflow: TextOverflow.ellipsis,
             ),
           ),
           IconButton(
-            tooltip: 'Copy file content',
+            tooltip: AppLocalizations.of(context).display('Copy file content'),
             color: foregroundColor,
             onPressed: fileContent == null
                 ? null
@@ -83,7 +87,7 @@ class PreviewToolbar extends StatelessWidget {
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: Text(
+                                child: LText(
                                   ok ? 'Copied' : 'Copy failed',
                                   style: const TextStyle(
                                     color: Colors.white,
@@ -105,3 +109,4 @@ class PreviewToolbar extends StatelessWidget {
     );
   }
 }
+

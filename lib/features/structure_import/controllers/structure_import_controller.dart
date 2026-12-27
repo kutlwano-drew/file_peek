@@ -43,7 +43,7 @@ class StructureImportController extends ChangeNotifier {
       return true;
     } catch (e) {
       _isGenerating = false;
-      _statusMessage = 'Failed to generate: ${e.toString()}';
+      _statusMessage = 'Structure generation failed.';
       notifyListeners();
       return false;
     }

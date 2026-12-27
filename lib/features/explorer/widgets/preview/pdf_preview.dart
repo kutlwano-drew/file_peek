@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart' as printing;
 
+import '../../../../app/localization/app_localizations.dart';
 class PdfPreview extends StatefulWidget {
   const PdfPreview({
     super.key,
@@ -182,7 +183,7 @@ class _PdfLoading extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 18),
-              Text(
+              LText(
                 'Loading PDF…',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -242,7 +243,7 @@ class _PdfError extends StatelessWidget {
                 color: Color(0xFFDC2626),
               ),
               const SizedBox(height: 16),
-              const Text(
+              const LText(
                 'Unable to load PDF',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -268,7 +269,7 @@ class _PdfError extends StatelessWidget {
                   Icons.refresh,
                   size: 18,
                 ),
-                label: const Text('Try again'),
+                label: const LText('Try again'),
               ),
             ],
           ),

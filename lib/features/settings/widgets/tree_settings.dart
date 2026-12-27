@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 
+import '../../../app/localization/app_localizations.dart';
 class TreeSettings extends StatelessWidget {
   final bool includeHidden;
   final ValueChanged<bool> onIncludeHiddenChanged;
@@ -30,14 +31,14 @@ class TreeSettings extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            const LText(
               'Directory Tree Preferences',
               style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13),
             ),
             const SizedBox(height: AppSpacing.sm),
             SwitchListTile(
-              title: const Text('Show Hidden Files (.git, .env)', style: TextStyle(fontSize: 12, color: AppColors.textPrimary)),
-              subtitle: const Text('Include files and folders starting with a dot', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+              title: const LText('Show Hidden Files (.git, .env)', style: TextStyle(fontSize: 12, color: AppColors.textPrimary)),
+              subtitle: const LText('Include files and folders starting with a dot', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
               value: includeHidden,
               activeColor: AppColors.primary,
               contentPadding: EdgeInsets.zero,
@@ -49,3 +50,4 @@ class TreeSettings extends StatelessWidget {
     );
   }
 }
+

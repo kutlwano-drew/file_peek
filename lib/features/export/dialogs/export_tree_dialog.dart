@@ -14,6 +14,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../widgets/export_progress_dialog.dart';
 
+import '../../../app/localization/app_localizations.dart';
 class ExportTreeDialog extends StatefulWidget {
   final FileNode rootNode;
 
@@ -69,7 +70,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
             children: [
               Icon(Icons.error_outline_rounded, color: Colors.redAccent),
               SizedBox(width: 10),
-              Text(
+              LText(
                 'Export failed',
                 style: TextStyle(
                   color: AppColors.textPrimary,
@@ -81,7 +82,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
           ),
           content: SizedBox(
             width: 400,
-            child: Text(
+            child: LText(
               message,
               style: const TextStyle(
                 color: AppColors.textSecondary,
@@ -97,7 +98,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
                 foregroundColor: Colors.white,
               ),
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('OK'),
+              child: const LText('OK'),
             ),
           ],
         );
@@ -136,7 +137,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
                 size: 28,
               ),
               SizedBox(width: 12),
-              Text(
+              LText(
                 'Export complete',
                 style: TextStyle(
                   color: AppColors.textPrimary,
@@ -152,7 +153,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                const LText(
                   'Your directory tree was successfully exported.',
                   style: TextStyle(
                     color: AppColors.textSecondary,
@@ -183,7 +184,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            LText(
                               fileName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -194,7 +195,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            LText(
                               directory,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -229,7 +230,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
                       onPressed: () {
                         Navigator.of(dialogContext).pop();
                       },
-                      child: const Text(
+                      child: const LText(
                         'Cancel',
                         style: TextStyle(
                           color: Colors.white,
@@ -257,7 +258,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
                         size: 18,
                         color: Colors.white,
                       ),
-                      label: const Text(
+                      label: const LText(
                         'View item location',
                         style: TextStyle(
                           color: Colors.white,
@@ -367,8 +368,8 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
                       color: AppColors.primary,
                     ),
                     const SizedBox(width: 12),
-                    Text(
-                      'Name your ${extension.toUpperCase()}',
+                    LText(
+                      AppLocalizations.of(context).t('nameExportFormat', {'format': extension.toUpperCase()}),
                       style: const TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 18,
@@ -383,7 +384,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      const LText(
                         'Choose a name for the exported file.',
                         style: TextStyle(
                           color: AppColors.textSecondary,
@@ -400,8 +401,8 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
                           fontSize: 13,
                         ),
                         decoration: InputDecoration(
-                          labelText: 'File name',
-                          hintText: 'Enter a name',
+                          labelText: AppLocalizations.of(context).display('File name'),
+                          hintText: AppLocalizations.of(context).display('Enter a name'),
                           suffixText: '.$extension',
                           labelStyle: const TextStyle(
                             color: AppColors.textSecondary,
@@ -455,7 +456,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
                           ),
                           SizedBox(width: 6),
                           Expanded(
-                            child: Text(
+                            child: LText(
                               'The file extension is added automatically.',
                               style: TextStyle(
                                 color: AppColors.textMuted,
@@ -471,7 +472,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(dialogContext).pop(),
-                    child: const Text(
+                    child: const LText(
                       'Cancel',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
@@ -496,7 +497,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
 
                       Navigator.of(dialogContext).pop(name);
                     },
-                    child: const Text(
+                    child: const LText(
                       'Continue',
                       style: TextStyle(fontWeight: FontWeight.w700),
                     ),
@@ -850,7 +851,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: LText(
                 message,
                 style: const TextStyle(
                   color: Colors.white,
@@ -924,7 +925,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
         children: [
           Icon(Icons.account_tree_rounded, color: AppColors.primary, size: 23),
           SizedBox(width: 10),
-          Text(
+          LText(
             'Export Directory Tree',
             style: TextStyle(
               color: AppColors.textPrimary,
@@ -940,7 +941,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            const LText(
               'Preview the directory structure, adjust the options, then choose how you want to save it.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
@@ -968,7 +969,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
                         ),
                         const SizedBox(width: 9),
                         const Expanded(
-                          child: Text(
+                          child: LText(
                             'Use Unicode tree characters',
                             style: TextStyle(
                               color: AppColors.textPrimary,
@@ -1005,7 +1006,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
                         ),
                         const SizedBox(width: 9),
                         const Expanded(
-                          child: Text(
+                          child: LText(
                             'Include root folder',
                             style: TextStyle(
                               color: AppColors.textPrimary,
@@ -1028,7 +1029,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
 
             Row(
               children: [
-                const Text(
+                const LText(
                   'Preview',
                   style: TextStyle(
                     color: AppColors.textPrimary,
@@ -1097,7 +1098,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
       actions: [
         TextButton(
           onPressed: _isExporting ? null : () => Navigator.of(context).pop(),
-          child: const Text(
+          child: const LText(
             'Cancel',
             style: TextStyle(color: AppColors.textSecondary),
           ),
@@ -1109,7 +1110,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
           ),
           onPressed: _isExporting ? null : () => _handleFileExport('txt'),
           icon: const Icon(Icons.description_outlined, size: 17),
-          label: const Text(
+          label: const LText(
             'Export TXT',
             style: TextStyle(fontWeight: FontWeight.w700),
           ),
@@ -1121,7 +1122,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
           ),
           onPressed: _isExporting ? null : () => _handleFileExport('pdf'),
           icon: const Icon(Icons.picture_as_pdf_outlined, size: 17),
-          label: const Text(
+          label: const LText(
             'Export PDF',
             style: TextStyle(fontWeight: FontWeight.w700),
           ),
@@ -1133,7 +1134,7 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
           ),
           onPressed: _isExporting ? null : _handleCopyToClipboard,
           icon: const Icon(Icons.content_copy_rounded, size: 17),
-          label: const Text(
+          label: const LText(
             'Copy to Clipboard',
             style: TextStyle(fontWeight: FontWeight.w700),
           ),
@@ -1142,3 +1143,4 @@ class _ExportTreeDialogState extends State<ExportTreeDialog> {
     );
   }
 }
+

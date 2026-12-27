@@ -3,6 +3,7 @@ import '../../../core/models/file_node.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 
+import '../../../app/localization/app_localizations.dart';
 class TreeNodeTile extends StatelessWidget {
   final FileNode node;
   final FileNode? selectedNode;
@@ -99,7 +100,7 @@ class TreeNodeTile extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
-                  child: Text(
+                  child: LText(
                     node.name,
                     style: TextStyle(
                       color: isSelected
@@ -112,7 +113,7 @@ class TreeNodeTile extends StatelessWidget {
                   ),
                 ),
                 if (!node.isDirectory)
-                  Text(
+                  LText(
                     node.formattedSize,
                     style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
                   ),

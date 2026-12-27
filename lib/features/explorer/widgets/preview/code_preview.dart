@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_highlight/flutter_highlight.dart';
 import 'package:flutter_highlight/themes/atom-one-dark.dart';
 
+import '../../../../app/localization/app_localizations.dart';
 class CodePreview extends StatefulWidget {
   final String content;
   final String language;
@@ -119,7 +120,7 @@ class _CodePreviewState extends State<CodePreview> {
                               height: lineHeight,
                               child: Padding(
                                 padding: const EdgeInsets.only(right: 16),
-                                child: Text(
+                                child: LText(
                                   '${i + 1}',
                                   style: TextStyle(
                                     fontFamily: 'monospace',

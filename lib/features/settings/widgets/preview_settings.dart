@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 
+import '../../../app/localization/app_localizations.dart';
 class PreviewSettings extends StatelessWidget {
   final double fontSize;
   final ValueChanged<double> onFontSizeChanged;
@@ -30,7 +31,7 @@ class PreviewSettings extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            const LText(
               'File Preview Settings',
               style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13),
             ),
@@ -38,8 +39,8 @@ class PreviewSettings extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Font Size', style: TextStyle(fontSize: 12, color: AppColors.textPrimary)),
-                Text('${fontSize.toStringAsFixed(0)} pt', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                const LText('Font Size', style: TextStyle(fontSize: 12, color: AppColors.textPrimary)),
+                LText('${fontSize.toStringAsFixed(0)} pt', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               ],
             ),
             Slider(
@@ -57,3 +58,4 @@ class PreviewSettings extends StatelessWidget {
     );
   }
 }
+

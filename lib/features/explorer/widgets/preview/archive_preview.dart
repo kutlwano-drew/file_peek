@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:archive/archive.dart';
 
+import '../../../../app/localization/app_localizations.dart';
 class ArchivePreview extends StatefulWidget {
   final String path;
 
@@ -79,7 +80,7 @@ class _ArchivePreviewState extends State<ArchivePreview> {
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text(
+            child: LText(
               error!,
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -113,7 +114,7 @@ class _ArchivePreviewState extends State<ArchivePreview> {
                 : Icons.insert_drive_file_outlined,
             color: foregroundColor,
           ),
-          title: Text(
+          title: LText(
             entries![i],
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -125,3 +126,4 @@ class _ArchivePreviewState extends State<ArchivePreview> {
     );
   }
 }
+

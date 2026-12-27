@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/localization/app_localizations.dart';
 class DocumentPreview extends StatelessWidget {
   final String path;
 
@@ -45,7 +46,7 @@ class DocumentPreview extends StatelessWidget {
                 color: colorScheme.onSurfaceVariant,
               ),
               const SizedBox(height: 16),
-              Text(
+              LText(
                 'This format is not yet supported',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium?.copyWith(
@@ -54,7 +55,7 @@ class DocumentPreview extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              Text(
+              LText(
                 'Document preview is not currently available for this file format.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -69,3 +70,4 @@ class DocumentPreview extends StatelessWidget {
     );
   }
 }
+

@@ -3,6 +3,7 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
 import '../../app/theme/app_spacing.dart';
 
+import '../../app/localization/app_localizations.dart';
 class SectionTitle extends StatelessWidget {
   final String title;
   final Widget? action;
@@ -21,10 +22,11 @@ class SectionTitle extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(title, style: AppTypography.titleMedium),
+          LText(title, style: AppTypography.titleMedium),
           if (action != null) action!,
         ],
       ),
     );
   }
 }
+

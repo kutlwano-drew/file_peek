@@ -7,9 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_glow/flutter_glow.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:window_manager/window_manager.dart';
 
 import '../services/desktop_entry_service.dart';
 
+import '../../app/localization/app_localizations.dart';
 class AppDialogs {
   static Future<T?> choice<T>(
     BuildContext context, {
@@ -35,174 +37,76 @@ class AppDialogs {
     );
   }
 
- static Future<bool> confirmExit(BuildContext context) async {
-  final ok = await choice<bool>(
-    context,
-    title: 'Exit File Peek?',
-    message: 'Are you sure you want to close the application?',
-    icon: HeroIcons.exclamationTriangle,
-    actions: [
-      SizedBox(
-        width: 120,
-        height: 42,
-        child: TextButton(
-          style: TextButton.styleFrom(
-            backgroundColor: Colors.white,
-            foregroundColor: Colors.black,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+  static Future<bool> confirmExit(BuildContext context) async {
+    final l = AppLocalizations.of(context);
+
+    return await showDialog<bool>(
+          context: context,
+          barrierDismissible: true,
+          builder: (dialogContext) => AlertDialog(
+            backgroundColor: Colors.black.withOpacity(0.7),
+            surfaceTintColor: Colors.transparent,
+            title: LText(
+              l.t('exitApplication'),
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text(
-            'Cancel',
-            style: TextStyle(
-              color: Colors.black,
-              fontWeight: FontWeight.w700,
+            content: LText(
+              l.t('exitConfirmation'),
+              style: const TextStyle(color: Colors.white),
             ),
-          ),
-        ),
-      ),
-      SizedBox(
-        width: 120,
-        height: 42,
-        child: GlowButton(
-          color: Colors.redAccent,
-          glowColor: Colors.redAccent,
-          blurRadius: 0,
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text(
-            'Yes, Exit',
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-
-  if (ok == true) {
-    await _countdown(context);
-    return true;
-  }
-
-  return false;
-}
-
-static Future<void> _countdown(BuildContext context) async {
-  var seconds = 3;
-  Timer? timer;
-
-  await showDialog(
-    context: context,
-    barrierDismissible: false,
-    builder: (dialogContext) {
-      return StatefulBuilder(
-        builder: (dialogContext, setState) {
-          timer ??= Timer.periodic(
-            const Duration(seconds: 1),
-            (t) {
-              if (seconds <= 1) {
-                t.cancel();
-                Navigator.pop(dialogContext);
-
-                if (kIsWeb ||
-                    Platform.isAndroid ||
-                    Platform.isIOS) {
-                  SystemNavigator.pop();
-                } else {
-                  exit(0);
-                }
-              } else {
-                setState(() {
-                  seconds--;
-                });
-              }
-            },
-          );
-
-          return _Shell(
-            title: 'Closing File Peek',
-            message: 'Closing app in:\n$seconds seconds',
-            icon: HeroIcons.power,
             actions: [
-              SizedBox(
-                width: 120,
-                height: 42,
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: Colors.black,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  onPressed: () {
-                    timer?.cancel();
-                    Navigator.pop(dialogContext);
-                  },
-                  child: const Text(
-                    'Cancel',
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: LText(
+                  l.t('cancel'),
+                  style: const TextStyle(color: Colors.white),
                 ),
               ),
-              SizedBox(
-                width: 120,
-                height: 42,
-                child: GlowButton(
-                  color: Colors.redAccent,
-                  glowColor: Colors.redAccent,
-                  blurRadius: 0,
-                  onPressed: () {
-                    timer?.cancel();
-                    Navigator.pop(dialogContext);
-
-                    if (kIsWeb ||
-                        Platform.isAndroid ||
-                        Platform.isIOS) {
-                      SystemNavigator.pop();
-                    } else {
-                      exit(0);
-                    }
-                  },
-                  child: const Text(
-                    'Close Now',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: LText(
+                  l.t('exit'),
+                  style: const TextStyle(color: Colors.white),
                 ),
               ),
             ],
-          );
-        },
-      );
-    },
-  );
+          ),
+        ) ==
+        true;
+  }
 
-  timer?.cancel();
-}
+  static Future<void> requestExit(BuildContext context) async {
+    if (!await confirmExit(context)) return;
+    if (!context.mounted) return;
+
+    final shouldClose = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const _ShutdownCountdownDialog(),
+    );
+
+    if (shouldClose == true) {
+      await windowManager.setPreventClose(false);
+      await windowManager.destroy();
+    }
+  }
 
   static Future<void> desktopEntry(BuildContext context) async {
+    final l = AppLocalizations.of(context);
     if (kIsWeb || !Platform.isLinux) {
       if (context.mounted) {
         await choice(
           context,
-          title: 'Desktop Entry',
-          message:
-              'Desktop launcher creation is available on Linux desktop only.',
+          title: l.t('desktopEntry'),
+          message: l.t('desktopEntryLinuxOnly'),
           icon: HeroIcons.computerDesktop,
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('OK'),
+              child: LText(l.t('ok')),
             ),
           ],
         );
@@ -219,10 +123,9 @@ static Future<void> _countdown(BuildContext context) async {
       context: context,
       barrierDismissible: false,
       builder: (_) {
-        return const _Shell(
-          title: 'Creating Desktop Entry',
-          message:
-              'Registering File Peek with your desktop application launcher.',
+        return _Shell(
+          title: l.t('creatingDesktopEntry'),
+          message: l.t('registeringDesktopEntry'),
           icon: HeroIcons.computerDesktop,
           loader: null,
           actions: [],
@@ -240,19 +143,15 @@ static Future<void> _countdown(BuildContext context) async {
       if (context.mounted) {
         await choice(
           context,
-          title: ok
-              ? 'Desktop Entry Created'
-              : 'Desktop Entry Failed',
-          message: ok
-              ? 'File Peek is now available from your desktop application launcher.'
-              : 'The desktop launcher could not be created.',
+          title: ok ? l.t('desktopEntryCreatedTitle') : l.t('desktopEntryFailedTitle'),
+          message: ok ? l.t('desktopEntrySuccessMessage') : l.t('desktopEntryFailureMessage'),
           icon: ok
               ? HeroIcons.checkCircle
               : HeroIcons.exclamationTriangle,
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('OK'),
+              child: LText(l.t('ok')),
             ),
           ],
         );
@@ -265,18 +164,110 @@ static Future<void> _countdown(BuildContext context) async {
       if (context.mounted) {
         await choice(
           context,
-          title: 'Desktop Entry Failed',
+          title: l.t('desktopEntryFailedTitle'),
           message: e.toString(),
           icon: HeroIcons.exclamationTriangle,
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('OK'),
+              child: LText(l.t('ok')),
             ),
           ],
         );
       }
     }
+  }
+}
+
+class _ShutdownCountdownDialog extends StatefulWidget {
+  const _ShutdownCountdownDialog();
+
+  @override
+  State<_ShutdownCountdownDialog> createState() =>
+      _ShutdownCountdownDialogState();
+}
+
+class _ShutdownCountdownDialogState extends State<_ShutdownCountdownDialog> {
+  Timer? _timer;
+  int _secondsRemaining = 3;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+
+      if (_secondsRemaining <= 1) {
+        timer.cancel();
+        Navigator.of(context).pop(true);
+      } else {
+        setState(() => _secondsRemaining--);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+
+    return AlertDialog(
+      backgroundColor: Colors.black.withOpacity(0.7),
+      surfaceTintColor: Colors.transparent,
+      title: LText(
+        l.t('shuttingDown'),
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      content: SizedBox(
+        width: 300,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            LText(
+              l.t('shutdownCountdown').replaceFirst(
+                '{seconds}',
+                '$_secondsRemaining',
+              ),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                height: 1.5,
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: LText(
+            l.t('cancel'),
+            style: const TextStyle(color: Colors.white),
+          ),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: Colors.red,
+            foregroundColor: Colors.white,
+          ),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: LText(l.t('closeNow')),
+        ),
+      ],
+    );
   }
 }
 
@@ -356,7 +347,7 @@ class _Shell extends StatelessWidget {
               ),
               child: loader,
             ),
-          Text(
+          LText(
             message,
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -380,3 +371,4 @@ class _Shell extends StatelessWidget {
     );
   }
 }
+

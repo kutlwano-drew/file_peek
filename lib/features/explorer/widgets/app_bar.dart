@@ -1,15 +1,23 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' as ui show TextDirection;
 
 import 'package:flutter/material.dart';
+import 'package:country_flags/country_flags.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:window_manager/window_manager.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app/localization/app_localizations.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/services/app_preferences.dart';
+import '../../../core/services/app_update_service.dart';
+import '../../../app/constants/app_constants.dart';
 import '../../../core/widgets/app_dialogs.dart';
+
+import '../../../app/localization/app_localizations.dart';
 
 class FilePeekAppBar extends StatefulWidget implements PreferredSizeWidget {
   final VoidCallback? onSelectFolder;
@@ -54,18 +62,24 @@ class _FilePeekAppBarState extends State<FilePeekAppBar> {
   final LayerLink _viewLink = LayerLink();
   final LayerLink _toolsLink = LayerLink();
   final LayerLink _settingsLink = LayerLink();
-  final LayerLink _tutorialsLink = LayerLink();
-  final LayerLink _developerLink = LayerLink();
+  final LayerLink _aboutLink = LayerLink();
+  final LayerLink _supportLink = LayerLink();
   final LayerLink _exitLink = LayerLink();
 
   OverlayEntry? _menuEntry;
   String? _activeMenu;
   Timer? _closeTimer;
+  double? _downloadProgress;
+  final ValueNotifier<double?> _downloadProgressValue = ValueNotifier<double?>(
+    null,
+  );
+  bool _downloadComplete = false;
 
   @override
   void dispose() {
     _closeTimer?.cancel();
     _closeTimer = null;
+    _downloadProgressValue.dispose();
 
     final entry = _menuEntry;
     _menuEntry = null;
@@ -86,7 +100,7 @@ class _FilePeekAppBarState extends State<FilePeekAppBar> {
   void _scheduleClose() {
     _cancelClose();
 
-    _closeTimer = Timer(const Duration(milliseconds: 180), () {
+    _closeTimer = Timer(const Duration(milliseconds: 260), () {
       if (!mounted) {
         return;
       }
@@ -149,9 +163,15 @@ class _FilePeekAppBarState extends State<FilePeekAppBar> {
               CompositedTransformFollower(
                 link: link,
                 showWhenUnlinked: false,
-                targetAnchor: Alignment.bottomLeft,
-                followerAnchor: Alignment.topLeft,
-                offset: const Offset(0, 2),
+                targetAnchor:
+                    Directionality.of(overlayContext) == ui.TextDirection.rtl
+                    ? Alignment.bottomRight
+                    : Alignment.bottomLeft,
+                followerAnchor:
+                    Directionality.of(overlayContext) == ui.TextDirection.rtl
+                    ? Alignment.topRight
+                    : Alignment.topLeft,
+                offset: Offset.zero,
                 child: MouseRegion(
                   onEnter: (_) {
                     if (!mounted) {
@@ -215,6 +235,814 @@ class _FilePeekAppBarState extends State<FilePeekAppBar> {
 
     await _openExternal(mailto);
   }
+
+  MarkdownStyleSheet _markdownStyleSheet() {
+    final theme = ThemeData.dark();
+    final bodyMedium = theme.textTheme.bodyMedium;
+    final markdownTheme = theme.copyWith(
+      textTheme: theme.textTheme.copyWith(
+        bodyMedium: (bodyMedium ?? const TextStyle()).copyWith(
+          fontSize: bodyMedium?.fontSize ?? 14,
+        ),
+      ),
+    );
+
+    return MarkdownStyleSheet.fromTheme(markdownTheme);
+  }
+
+  Future<void> _showMarkdownFile(String title, String path) async {
+    _removeMenu();
+
+    final localizations = AppLocalizations.of(context);
+    final language = localizations.locale.languageCode;
+    final filename = path.split('/').last;
+
+    // README and What's New have translations in assets/docs/i18n.
+    // License and Release are intentionally loaded from their canonical
+    // English assets, regardless of the currently selected UI language.
+    final hasLocalizedDocument =
+        filename == 'readme.md' || filename == 'whats_new.md';
+    final localizedPath = hasLocalizedDocument && language != 'en'
+        ? 'assets/docs/i18n/${language}_$filename'
+        : path;
+
+    String content;
+    try {
+      // Match the working asset-document implementation used by Drew's
+      // Typing Speed Test: bundled Markdown files are loaded via rootBundle.
+      try {
+        content = await rootBundle.loadString(localizedPath);
+      } catch (_) {
+        // A translation may not exist for every document/language.
+        // Fall back to the canonical asset rather than a filesystem path.
+        content = await rootBundle.loadString(path);
+      }
+    } catch (error) {
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          backgroundColor: Colors.black.withOpacity(0.92),
+          title: LText(
+            title,
+            style: const TextStyle(color: Colors.white),
+          ),
+          content: LText(
+            localizations.t('documentUnavailable'),
+            style: const TextStyle(color: Colors.white70),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: LText(localizations.t('ok')),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.black.withOpacity(0.88),
+        child: SizedBox(
+          width: 760,
+          height: 620,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 12, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: LText(
+                        title,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 19,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      icon: const Icon(Icons.close, color: Colors.white),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(color: Colors.white24, height: 1),
+              Expanded(
+                child: Markdown(
+                  data: content,
+                  selectable: true,
+                  padding: const EdgeInsets.all(22),
+                  styleSheet: _markdownStyleSheet().copyWith(
+                    p: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14,
+                    ),
+                    h1: const TextStyle(color: Colors.white, fontSize: 25),
+                    h2: const TextStyle(color: Colors.white, fontSize: 20),
+                    h3: const TextStyle(color: Colors.white, fontSize: 17),
+                    a: const TextStyle(color: Colors.lightBlueAccent),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _checkForUpdates() async {
+    final l = AppLocalizations.of(context);
+    _removeMenu();
+    if (!mounted) return;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+    AppRelease? release;
+    Object? failure;
+    try {
+      release = await AppUpdateService().checkForUpdate();
+    } catch (e) {
+      failure = e;
+    }
+    if (!mounted) return;
+    Navigator.of(context, rootNavigator: true).pop();
+    if (failure != null) {
+      await showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: LText(l.t('updateCheckFailed')),
+          content: LText('${l.t('updateCheckDetail')}\n$failure'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c),
+              child: LText(l.t('ok')),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    if (release == null) {
+      await showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: LText(l.t('upToDate')),
+          content: LText(
+            l
+                .t('latestVersionMessage')
+                .replaceAll('{version}', AppConstants.appVersion),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c),
+              child: LText(l.t('ok')),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    if (_compareVersionStrings(
+          AppConstants.appVersion,
+          release.minimumAppVersion,
+        ) <
+        0) {
+      await showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: LText(l.t('updateUnavailable')),
+          content: LText(
+            l
+                .t('updateRequiresVersion')
+                .replaceAll('{version}', release!.minimumAppVersion)
+                .replaceAll('{current}', AppConstants.appVersion),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c),
+              child: LText(l.t('ok')),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    await _showUpdateAvailable(release);
+  }
+
+  int _compareVersionStrings(String a, String b) {
+    List<int> parts(String value) => RegExp(
+      r'\d+',
+    ).allMatches(value).map((m) => int.parse(m.group(0)!)).toList();
+    final left = parts(a);
+    final right = parts(b);
+    for (var i = 0; i < 3; i++) {
+      final l = i < left.length ? left[i] : 0;
+      final r = i < right.length ? right[i] : 0;
+      if (l != r) return l.compareTo(r);
+    }
+    return 0;
+  }
+
+  Future<void> _showUpdateAvailable(AppRelease release) async {
+    final l = AppLocalizations.of(context);
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.black.withOpacity(0.6),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: Colors.white24),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(22),
+          child: SizedBox(
+            width: 560,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.system_update_alt, color: Colors.white),
+                    const SizedBox(width: 12),
+                    LText(
+                      l.t('updateAvailable'),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                LText(
+                  l
+                      .t('newVersionMessage')
+                      .replaceAll('{version}', release.version)
+                      .replaceAll('{current}', AppConstants.appVersion),
+                  style: const TextStyle(color: Colors.white70),
+                ),
+                const SizedBox(height: 16),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Markdown(
+                      data: release.whatsNewMarkdown.isEmpty
+                          ? l.t('releaseNotesUnavailable')
+                          : release.whatsNewMarkdown,
+                      styleSheet: _markdownStyleSheet().copyWith(
+                        p: const TextStyle(color: Colors.white70),
+                        h1: const TextStyle(color: Colors.white, fontSize: 20),
+                        h2: const TextStyle(color: Colors.white, fontSize: 17),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(dialogContext),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.redAccent,
+                          backgroundColor: Colors.black.withOpacity(0.7),
+                          side: const BorderSide(color: Colors.white),
+                        ),
+                        child: LText(l.t('cancel')),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () {
+                          Navigator.pop(dialogContext);
+                          _showReleaseInfo();
+                        },
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          backgroundColor: Colors.black.withOpacity(0.7),
+                          side: const BorderSide(color: Colors.white),
+                        ),
+                        child: LText(l.t('releaseInfo')),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () {
+                          Navigator.pop(dialogContext);
+                          _showDownloadChoices(release);
+                        },
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          backgroundColor: Colors.black.withOpacity(0.7),
+                          side: const BorderSide(color: Colors.white),
+                        ),
+                        child: LText(l.t('download')),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showReleaseInfo() async {
+    final l = AppLocalizations.of(context);
+    await _showMarkdownFile(
+      l.t('releaseInformation'),
+      'assets/docs/release.md',
+    );
+  }
+
+  List<(String, String, String)> _downloadOptions() {
+    final platform = Platform.isLinux
+        ? 'linux'
+        : Platform.isWindows
+        ? 'windows'
+        : Platform.isMacOS
+        ? 'macos'
+        : Platform.isAndroid
+        ? 'android'
+        : 'ios';
+    final all = <(String, String, String)>[
+      ('linux_x64', 'Linux x64 binary download', 'linux'),
+      ('linux_snap_binary', 'Snap binary download (.snap)', 'linux'),
+      ('linux_arm64', 'Linux ARM64 binary', 'linux'),
+      ('linux_deb', 'Linux amd64 (.deb)', 'linux'),
+      ('linux_tar_gz', 'Linux x64 (.tar.gz)', 'linux'),
+      ('linux_rpm', 'Linux x86_64 (.rpm)', 'linux'),
+      ('linux_rpm_alt', 'Linux x86_64 RPM (alternate)', 'linux'),
+      ('linux_snap', 'Snap Store', 'linux'),
+      ('windows_x64', 'Windows x64 (.exe)', 'windows'),
+      ('windows_portable', 'Windows portable (.zip)', 'windows'),
+      ('windows_msi', 'Windows installer (.msi)', 'windows'),
+      ('macos_arm64', 'macOS arm64 (.dmg)', 'macos'),
+      ('macos_x64_zip', 'macOS x64 (.zip)', 'macos'),
+      ('macos_x64_dmg', 'macOS x64 (.dmg)', 'macos'),
+      ('android_apk', 'Android APK', 'android'),
+      ('google_play', 'Google Play Store', 'android'),
+      ('ios_ipa', 'iOS IPA', 'ios'),
+      ('apple_store', 'Apple App Store', 'ios'),
+    ];
+    return [
+      ...all.where((e) => e.$3 == platform),
+      ...all.where((e) => e.$3 != platform),
+    ];
+  }
+
+  Future<void> _showDownloadChoices(AppRelease release) async {
+    final l = AppLocalizations.of(context);
+    if (!mounted) return;
+    final options = _downloadOptions();
+    final recommendedKey = Platform.isLinux
+        ? 'linux_x64'
+        : Platform.isWindows
+        ? 'windows_x64'
+        : Platform.isMacOS
+        ? 'macos_arm64'
+        : Platform.isAndroid
+        ? 'android_apk'
+        : 'ios_ipa';
+    final recommended = options.firstWhere((e) => e.$1 == recommendedKey);
+    final others = options.where((e) => e.$1 != recommendedKey);
+    await showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: LText(l.t('chooseDownload')),
+        content: SizedBox(
+          width: 500,
+          height: 440,
+          child: ListView(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: LText(
+                  l.t('recommended'),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.green,
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.star),
+                title: LText(recommended.$2),
+                onTap: () {
+                  Navigator.pop(c);
+                  _startDownload(release, recommended.$1, recommended.$2);
+                },
+              ),
+              const Divider(),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: LText(
+                  l.t('otherDownloads'),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+              for (final option in others)
+                ListTile(
+                  title: LText(option.$2),
+                  subtitle: LText(option.$3.toUpperCase()),
+                  onTap: () {
+                    Navigator.pop(c);
+                    _startDownload(release, option.$1, option.$2);
+                  },
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: LText(l.t('cancel')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String? _downloadAlias(AppRelease release, String key) {
+    const aliases = {
+      'linux_x64': ['linux_binary', 'linux_appimage'],
+      'linux_deb': ['linux_amd64_deb', 'linux_x64_deb'],
+      'linux_tar_gz': ['linux_x64_tar_gz'],
+      'linux_rpm': ['linux_x86_64_rpm', 'linux_x86_64_rpm_alt'],
+      'windows_x64': ['windows_x64_exe'],
+      'windows_portable': ['windows_portable_zip'],
+      'macos_arm64': ['macos_universal'],
+      'macos_x64_zip': ['macos_x64'],
+      'macos_x64_dmg': ['macos_x64'],
+    };
+    for (final candidate in aliases[key] ?? const <String>[]) {
+      final found = release.downloads[candidate];
+      if (found != null) return found;
+    }
+    return null;
+  }
+
+  Future<void> _showDownloadProgress() async {
+    final l = AppLocalizations.of(context);
+    await showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: LText(l.t('downloadProgress')),
+        content: ValueListenableBuilder<double?>(
+          valueListenable: _downloadProgressValue,
+          builder: (_, progress, __) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              LinearProgressIndicator(value: progress),
+              const SizedBox(height: 12),
+              LText('${((progress ?? 0) * 100).toStringAsFixed(0)}%'),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: LText(l.t('close')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String? _expectedChecksum(AppRelease release, String key) {
+    const names = {
+      'linux_x64': 'linux_x64',
+      'linux_deb': 'linux_amd64',
+      'linux_tar_gz': 'linux_x64',
+      'linux_rpm': 'linux_x86_64',
+      'windows_x64': 'windows_x64',
+      'windows_portable': 'windows_x64',
+      'windows_msi': 'windows_x64',
+      'macos_arm64': 'macos_arm64',
+      'macos_x64_zip': 'macos_x64',
+      'macos_x64_dmg': 'macos_x64',
+      'android_apk': 'android_apk',
+      'ios_ipa': 'ios_ipa',
+    };
+    final name = names[key];
+    return name == null ? null : release.checksums[name];
+  }
+
+  Future<String?> _sha256(File file) async {
+    try {
+      ProcessResult result;
+      if (Platform.isWindows) {
+        result = await Process.run('certutil', [
+          '-hashfile',
+          file.path,
+          'SHA256',
+        ]);
+      } else if (Platform.isMacOS) {
+        result = await Process.run('shasum', ['-a', '256', file.path]);
+      } else {
+        result = await Process.run('sha256sum', [file.path]);
+      }
+      if (result.exitCode != 0) return null;
+      final match = RegExp(
+        r'[a-fA-F0-9]{64}',
+      ).firstMatch(result.stdout.toString());
+      return match?.group(0)?.toLowerCase();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _startDownload(
+    AppRelease release,
+    String key,
+    String label,
+  ) async {
+    final l = AppLocalizations.of(context);
+    final url = release.downloads[key] ?? _downloadAlias(release, key);
+    if (url == null) {
+      if (mounted)
+        await showDialog<void>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: LText(l.t('downloadUnavailable')),
+            content: LText(
+              l.t('downloadUrlMissing').replaceAll('{file}', label),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(c),
+                child: LText(l.t('ok')),
+              ),
+            ],
+          ),
+        );
+      return;
+    }
+    if (key.contains('store') ||
+        key == 'google_play' ||
+        key == 'apple_store' ||
+        key == 'linux_snap') {
+      await _openExternal(url);
+      return;
+    }
+    final uri = Uri.tryParse(url);
+    if (uri == null || uri.scheme != 'https') return;
+    setState(() {
+      _downloadProgress = 0;
+      _downloadComplete = false;
+    });
+    _downloadProgressValue.value = 0;
+    final client = HttpClient();
+    try {
+      final request = await client.getUrl(uri);
+      final response = await request.close();
+      if (response.statusCode < 200 || response.statusCode >= 300)
+        throw HttpException('Download failed: HTTP ${response.statusCode}');
+      final filename = uri.pathSegments.isEmpty
+          ? 'filepeek-update'
+          : uri.pathSegments.last;
+      final target = File('${Directory.systemTemp.path}/$filename');
+      final sink = target.openWrite();
+      var received = 0;
+      final total = response.contentLength;
+      await for (final chunk in response) {
+        sink.add(chunk);
+        received += chunk.length;
+        if (mounted && total > 0) {
+          final progress = (received / total).clamp(0.0, 1.0);
+          setState(() => _downloadProgress = progress);
+          _downloadProgressValue.value = progress;
+        }
+      }
+      await sink.close();
+      final expectedHash = _expectedChecksum(release, key);
+      if (expectedHash != null) {
+        final actualHash = await _sha256(target);
+        if (actualHash == null ||
+            actualHash.toLowerCase() != expectedHash.toLowerCase()) {
+          await target.delete().catchError((_) => target);
+          throw const FormatException(
+            'The downloaded file failed its SHA-256 integrity check. The installer was not opened.',
+          );
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _downloadProgress = 1;
+        _downloadComplete = true;
+      });
+      _downloadProgressValue.value = 1;
+      var handedOff = false;
+      if (Platform.isLinux) {
+        if (filename.toLowerCase().endsWith('.appimage')) {
+          await Process.run('chmod', ['+x', target.path]);
+          final result = await Process.start(target.path, []);
+          handedOff = result.pid > 0;
+        } else {
+          final result = await Process.start('xdg-open', [target.path]);
+          handedOff = result.pid > 0;
+        }
+      } else if (Platform.isMacOS) {
+        final result = await Process.start('open', [target.path]);
+        handedOff = result.pid > 0;
+      } else if (Platform.isWindows) {
+        final lower = filename.toLowerCase();
+        final result = lower.endsWith('.msi')
+            ? await Process.start('msiexec', ['/i', target.path])
+            : lower.endsWith('.zip')
+            ? await Process.start('explorer.exe', [target.path])
+            : await Process.start(target.path, []);
+        handedOff = result.pid > 0;
+      }
+      if (!mounted) return;
+      if (handedOff) {
+        await showDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          builder: (c) => AlertDialog(
+            title: LText(l.t('readyToUpdate')),
+            content: LText(l.t('installerHandoff')),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(c),
+                child: LText(l.t('cancel')),
+              ),
+              FilledButton(
+                onPressed: () async {
+                  Navigator.pop(c);
+                  await windowManager.setPreventClose(false);
+                  await windowManager.destroy();
+                },
+                child: LText(l.t('closeAndUpdate')),
+              ),
+            ],
+          ),
+        );
+      } else {
+        await showDialog<void>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: LText(l.t('downloadComplete')),
+            content: LText('${l.t('manualInstall')}\n${target.path}'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(c),
+                child: LText(l.t('ok')),
+              ),
+            ],
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted)
+        await showDialog<void>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: LText(l.t('downloadFailed')),
+            content: LText(e.toString()),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(c),
+                child: LText(l.t('ok')),
+              ),
+            ],
+          ),
+        );
+    } finally {
+      client.close(force: true);
+      if (mounted) {
+        setState(() {
+          _downloadProgress = null;
+          _downloadComplete = false;
+        });
+        _downloadProgressValue.value = null;
+      }
+    }
+  }
+
+  List<_DesktopMenuItem> _aboutItems(AppLocalizations l) => [
+    _DesktopMenuItem(
+      icon: HeroIcons.informationCircle,
+      label: l.t('aboutApp'),
+      onTap: () =>
+          _showMarkdownFile(l.t('aboutFilePeek'), 'assets/docs/readme.md'),
+    ),
+    _DesktopMenuItem(
+      icon: HeroIcons.codeBracket,
+      label: l.t('developer'),
+      children: [
+        _DesktopMenuItem(
+          icon: HeroIcons.codeBracket,
+          label: l.t('github'),
+          onTap: () {
+            _removeMenu();
+            _openExternal('https://github.com/kutlwano-drew');
+          },
+        ),
+        _DesktopMenuItem(
+          icon: HeroIcons.share,
+          label: 'X',
+          onTap: () {
+            _removeMenu();
+            _openExternal('https://x.com/kutlwano_drew');
+          },
+        ),
+      ],
+    ),
+    _DesktopMenuItem(
+      icon: HeroIcons.documentText,
+      label: l.t('license'),
+      children: [
+        _DesktopMenuItem(
+          icon: HeroIcons.bookOpen,
+          label: l.t('viewLicense'),
+          onTap: () =>
+              _showMarkdownFile(l.t('license'), 'assets/docs/license.md'),
+        ),
+      ],
+    ),
+    _DesktopMenuItem(
+      icon: HeroIcons.sparkles,
+      label: l.t('whatsNew'),
+      children: [
+        _DesktopMenuItem(
+          icon: HeroIcons.documentText,
+          label: l.t('viewWhatsNew'),
+          onTap: () =>
+              _showMarkdownFile(l.t('whatsNew'), 'assets/docs/whats_new.md'),
+        ),
+      ],
+    ),
+    _DesktopMenuItem(
+      icon: HeroIcons.globeAlt,
+      label: l.t('linuxGuiProject'),
+      children: [
+        _DesktopMenuItem(
+          icon: HeroIcons.globeAlt,
+          label: l.t('viewWebsite'),
+          onTap: () {
+            _removeMenu();
+            _openExternal('https://lgui.web.app');
+          },
+        ),
+        _DesktopMenuItem(
+          icon: HeroIcons.codeBracket,
+          label: l.t('github'),
+          onTap: () {
+            _removeMenu();
+            _openExternal('https://github.com/kutlwano-drew/linux_gui_project');
+          },
+        ),
+        _DesktopMenuItem(
+          icon: HeroIcons.play,
+          label: l.t('youtube'),
+          onTap: () {
+            _removeMenu();
+            _openExternal('https://www.youtube.com/@linuxguiproject');
+          },
+        ),
+      ],
+    ),
+    _DesktopMenuItem(
+      icon: HeroIcons.arrowPath,
+      label: l.t('update'),
+      children: [
+        _DesktopMenuItem(
+          icon: HeroIcons.cloudArrowDown,
+          label: l.t('checkForUpdates'),
+          onTap: _checkForUpdates,
+        ),
+      ],
+    ),
+  ];
+
+  List<_DesktopMenuItem> _supportItems(AppLocalizations l) => [
+    _DesktopMenuItem(
+      icon: HeroIcons.heart,
+      label: l.t('supportOnKofi'),
+      onTap: () {
+        _removeMenu();
+        _openExternal('https://ko-fi.com/kutlwanodrew');
+      },
+    ),
+  ];
 
   List<_DesktopMenuItem> _fileItems(AppLocalizations l) {
     return [
@@ -319,24 +1147,64 @@ class _FilePeekAppBarState extends State<FilePeekAppBar> {
   ) {
     final isLight = preferences.themeMode == 'light';
 
+    final selectedCountryCode = switch (preferences.languageCode) {
+      'tn' => 'BW',
+      'hi' => 'IN',
+      'ar' => 'SA',
+      'zh' => 'CN',
+      _ => 'US',
+    };
+
+    const languageOptions = [
+      ('en', 'US', 'English'),
+      ('tn', 'BW', 'Setswana'),
+      ('hi', 'IN', 'हिन्दी'),
+      ('ar', 'SA', 'العربية'),
+      ('zh', 'CN', '中文'),
+    ];
+
     return [
+      _DesktopMenuItem(
+        icon: HeroIcons.globeAlt,
+        leading: CountryFlag.fromCountryCode(
+          selectedCountryCode,
+          theme: const ImageTheme(width: 22, height: 16),
+        ),
+        label: l.t('language'),
+        children: languageOptions.map((option) {
+          return _DesktopMenuItem(
+            icon: HeroIcons.globeAlt,
+            leading: CountryFlag.fromCountryCode(
+              option.$2,
+              theme: const ImageTheme(width: 22, height: 16),
+            ),
+            label: option.$3,
+            trailingText: preferences.languageCode == option.$1 ? '✓' : null,
+            onTap: () async {
+              await preferences.setLanguage(option.$1);
+              if (!mounted) return;
+              await context.setLocale(Locale(option.$1));
+              _removeMenu();
+            },
+          );
+        }).toList(),
+      ),
       _DesktopMenuItem(
         icon: isLight ? HeroIcons.sun : HeroIcons.moon,
         label: isLight ? l.t('light') : l.t('dark'),
         onTap: () {
           preferences.setTheme(isLight ? 'dark' : 'light');
-
           _removeMenu();
         },
       ),
     ];
   }
 
-  List<_DesktopMenuItem> _tutorialItems() {
+  List<_DesktopMenuItem> _tutorialItems(AppLocalizations l) {
     return [
       _DesktopMenuItem(
         icon: HeroIcons.play,
-        label: 'Watch on YouTube',
+        label: l.t('watchYoutube'),
         youtube: true,
         onTap: () {
           _removeMenu();
@@ -347,11 +1215,11 @@ class _FilePeekAppBarState extends State<FilePeekAppBar> {
     ];
   }
 
-  List<_DesktopMenuItem> _developerItems() {
+  List<_DesktopMenuItem> _developerItems(AppLocalizations l) {
     return [
       _DesktopMenuItem(
         icon: HeroIcons.heart,
-        label: 'Support',
+        label: l.t('support'),
         onTap: () {
           _removeMenu();
 
@@ -360,11 +1228,11 @@ class _FilePeekAppBarState extends State<FilePeekAppBar> {
       ),
       _DesktopMenuItem(
         icon: HeroIcons.share,
-        label: 'Socials',
+        label: l.t('socials'),
         children: [
           _DesktopMenuItem(
             icon: HeroIcons.codeBracket,
-            label: 'View GitHub Profile',
+            label: l.t('viewGithub'),
             onTap: () {
               _removeMenu();
 
@@ -373,7 +1241,7 @@ class _FilePeekAppBarState extends State<FilePeekAppBar> {
           ),
           _DesktopMenuItem(
             icon: HeroIcons.xMark,
-            label: 'View X Profile',
+            label: l.t('viewX'),
             onTap: () {
               _removeMenu();
 
@@ -382,16 +1250,16 @@ class _FilePeekAppBarState extends State<FilePeekAppBar> {
           ),
           _DesktopMenuItem(
             icon: HeroIcons.envelope,
-            label: 'Email',
+            label: l.t('email'),
             children: [
               _DesktopMenuItem(
                 icon: HeroIcons.clipboardDocument,
-                label: 'Copy Email Address',
+                label: l.t('copyEmail'),
                 onTap: _copyEmailAddress,
               ),
               _DesktopMenuItem(
                 icon: HeroIcons.envelopeOpen,
-                label: 'Open Email App',
+                label: l.t('openEmailApp'),
                 onTap: _openEmailClient,
               ),
             ],
@@ -414,7 +1282,7 @@ class _FilePeekAppBarState extends State<FilePeekAppBar> {
             return;
           }
 
-          await AppDialogs.confirmExit(context);
+          await AppDialogs.requestExit(context);
         },
       ),
     ];
@@ -485,7 +1353,7 @@ class _FilePeekAppBarState extends State<FilePeekAppBar> {
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(7),
             ),
-            child: Text(
+            child: LText(
               label,
               style: TextStyle(
                 fontSize: 14,
@@ -513,6 +1381,27 @@ class _FilePeekAppBarState extends State<FilePeekAppBar> {
           automaticallyImplyLeading: false,
           toolbarHeight: 56,
           titleSpacing: 12,
+          actions: [
+            if (_downloadProgress != null)
+              IconButton(
+                tooltip: l.t('downloadProgress'),
+                onPressed: _showDownloadProgress,
+                icon: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox(
+                      width: 28,
+                      height: 28,
+                      child: CircularProgressIndicator(
+                        value: _downloadProgress,
+                        strokeWidth: 2.5,
+                      ),
+                    ),
+                    const Icon(Icons.download, size: 15),
+                  ],
+                ),
+              ),
+          ],
           title: Row(
             children: [
               _menuLabel(
@@ -540,16 +1429,16 @@ class _FilePeekAppBarState extends State<FilePeekAppBar> {
                 items: _settingsItems(l, preferences),
               ),
               _menuLabel(
-                menu: 'tutorials',
-                label: 'Tutorials',
-                link: _tutorialsLink,
-                items: _tutorialItems(),
+                menu: 'about',
+                label: l.t('about'),
+                link: _aboutLink,
+                items: _aboutItems(l),
               ),
               _menuLabel(
-                menu: 'developer',
-                label: l.t('developer'),
-                link: _developerLink,
-                items: _developerItems(),
+                menu: 'support',
+                label: l.t('support'),
+                link: _supportLink,
+                items: _supportItems(l),
               ),
               _menuLabel(
                 menu: 'exit',
@@ -586,33 +1475,39 @@ class _DesktopDropdown extends StatelessWidget {
       borderRadius: BorderRadius.circular(8),
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 210, maxWidth: 310),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: items.map((item) {
-              if (item.isSeparator) {
-                return Divider(
-                  height: 9,
-                  thickness: 0.4,
-                  color: isLight ? Colors.black : Colors.white24,
-                  indent: 10,
-                  endIndent: 10,
-                );
-              }
+        constraints: BoxConstraints(
+          minWidth: 210,
+          maxWidth: 310,
+          maxHeight: MediaQuery.sizeOf(context).height - 60,
+        ),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: items.map((item) {
+                if (item.isSeparator) {
+                  return Divider(
+                    height: 9,
+                    thickness: 0.4,
+                    color: isLight ? Colors.black : Colors.white24,
+                    indent: 10,
+                    endIndent: 10,
+                  );
+                }
 
-              if (item.children != null) {
-                return _DesktopSubmenuRow(
-                  item: item,
-                  onClose: onClose,
-                  onKeepOpen: onKeepOpen,
-                );
-              }
+                if (item.children != null) {
+                  return _DesktopSubmenuRow(
+                    item: item,
+                    onClose: onClose,
+                    onKeepOpen: onKeepOpen,
+                  );
+                }
 
-              return _DesktopMenuRow(item: item, onClose: onClose);
-            }).toList(),
+                return _DesktopMenuRow(item: item, onClose: onClose);
+              }).toList(),
+            ),
           ),
         ),
       ),
@@ -693,14 +1588,17 @@ class _DesktopMenuRowState extends State<_DesktopMenuRow> {
           ),
           child: Row(
             children: [
-              HeroIcon(
-                widget.item.icon,
-                size: 18,
-                color: hovered ? Colors.white : normalIconColor,
-              ),
+              if (widget.item.leading != null)
+                SizedBox(width: 18, height: 18, child: widget.item.leading!)
+              else
+                HeroIcon(
+                  widget.item.icon,
+                  size: 18,
+                  color: hovered ? Colors.white : normalIconColor,
+                ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
+                child: LText(
                   widget.item.label,
                   style: TextStyle(
                     fontSize: 14,
@@ -710,7 +1608,7 @@ class _DesktopMenuRowState extends State<_DesktopMenuRow> {
                 ),
               ),
               if (widget.item.trailingText != null)
-                Text(
+                LText(
                   widget.item.trailingText!,
                   style: TextStyle(
                     fontSize: 11,
@@ -747,6 +1645,11 @@ class _DesktopSubmenuRow extends StatefulWidget {
 class _DesktopSubmenuRowState extends State<_DesktopSubmenuRow> {
   OverlayEntry? _submenuEntry;
   Timer? _closeTimer;
+  double? _downloadProgress;
+  final ValueNotifier<double?> _downloadProgressValue = ValueNotifier<double?>(
+    null,
+  );
+  bool _downloadComplete = false;
   bool _hovered = false;
 
   void _cancelClose() {
@@ -798,9 +1701,20 @@ class _DesktopSubmenuRowState extends State<_DesktopSubmenuRow> {
       ancestor: overlayRenderObject,
     );
 
-    final submenuTop = topLeft.dy;
-
-    final submenuLeft = topLeft.dx + renderBox.size.width + 4;
+    final isRtl = Directionality.of(context) == ui.TextDirection.rtl;
+    final screenSize = MediaQuery.sizeOf(context);
+    const submenuWidth = 310.0;
+    final desiredLeft = isRtl
+        ? topLeft.dx - submenuWidth - 4
+        : topLeft.dx + renderBox.size.width + 4;
+    final submenuLeft = desiredLeft.clamp(
+      0.0,
+      (screenSize.width - submenuWidth).clamp(0.0, screenSize.width),
+    );
+    final submenuTop = topLeft.dy.clamp(
+      0.0,
+      (screenSize.height - 80.0).clamp(0.0, screenSize.height),
+    );
 
     final children = widget.item.children ?? const <_DesktopMenuItem>[];
 
@@ -915,18 +1829,21 @@ class _DesktopSubmenuRowState extends State<_DesktopSubmenuRow> {
           ),
           child: Row(
             children: [
-              HeroIcon(
-                widget.item.icon,
-                size: 18,
-                color: _hovered
-                    ? Colors.white
-                    : isLight
-                    ? Colors.black
-                    : Colors.white,
-              ),
+              if (widget.item.leading != null)
+                SizedBox(width: 18, height: 18, child: widget.item.leading!)
+              else
+                HeroIcon(
+                  widget.item.icon,
+                  size: 18,
+                  color: _hovered
+                      ? Colors.white
+                      : isLight
+                      ? Colors.black
+                      : Colors.white,
+                ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
+                child: LText(
                   widget.item.label,
                   style: TextStyle(
                     fontSize: 14,
@@ -963,6 +1880,7 @@ class _DesktopMenuItem {
   final bool enabled;
   final bool destructive;
   final String? trailingText;
+  final Widget? leading;
   final bool isSeparator;
   final bool youtube;
   final List<_DesktopMenuItem>? children;
@@ -974,6 +1892,7 @@ class _DesktopMenuItem {
     this.enabled = true,
     this.destructive = false,
     this.trailingText,
+    this.leading,
     this.youtube = false,
     this.children,
     this.isSeparator = false,
@@ -986,6 +1905,7 @@ class _DesktopMenuItem {
       enabled = false,
       destructive = false,
       trailingText = null,
+      leading = null,
       youtube = false,
       isSeparator = true,
       children = null;

@@ -10,6 +10,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../core/services/structure_import_service.dart';
 
+import '../../../app/localization/app_localizations.dart';
 class StructureImportScreen extends StatefulWidget {
   const StructureImportScreen({super.key});
 
@@ -94,7 +95,7 @@ class _StructureImportScreenState extends State<StructureImportScreen> {
             Icon(icon, size: 21, color: Colors.white),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: LText(
                 message,
                 style: const TextStyle(
                   color: Colors.white,
@@ -150,7 +151,7 @@ class _StructureImportScreenState extends State<StructureImportScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  const Text(
+                  const LText(
                     'Import structure file',
                     style: TextStyle(
                       color: AppColors.textPrimary,
@@ -159,7 +160,7 @@ class _StructureImportScreenState extends State<StructureImportScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
+                  const LText(
                     'Choose a file containing only the folder and file hierarchy you want File Peek to create.',
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -188,7 +189,7 @@ class _StructureImportScreenState extends State<StructureImportScreen> {
                     children: [
                       TextButton(
                         onPressed: () => Navigator.pop(context, false),
-                        child: const Text(
+                        child: const LText(
                           'Cancel',
                           style: TextStyle(color: AppColors.textSecondary),
                         ),
@@ -208,7 +209,7 @@ class _StructureImportScreenState extends State<StructureImportScreen> {
                             borderRadius: BorderRadius.circular(11),
                           ),
                         ),
-                        child: const Text(
+                        child: const LText(
                           'Choose File',
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
@@ -229,7 +230,7 @@ class _StructureImportScreenState extends State<StructureImportScreen> {
       final FilePickerResult? result = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['txt', 'pdf'],
-        dialogTitle: 'Select structure file',
+        dialogTitle: AppLocalizations.of(context).display('Select structure file'),
       );
 
       if (result == null || result.files.single.path == null) {
@@ -269,7 +270,7 @@ class _StructureImportScreenState extends State<StructureImportScreen> {
 
       _showCustomSnackBar(
         context,
-        'Unable to import file: $e',
+        AppLocalizations.of(context).t('couldNotImportFile', {'error': '$e'}),
         backgroundColor: const Color(0xFF9E3434),
         icon: Icons.error_outline,
       );
@@ -307,7 +308,7 @@ class _StructureImportScreenState extends State<StructureImportScreen> {
     }
 
     final String? selectedDirectory = await FilePicker.getDirectoryPath(
-      dialogTitle: 'Please select project folder',
+      dialogTitle: AppLocalizations.of(context).display('Please select project folder'),
     );
 
     if (selectedDirectory == null) {
@@ -393,7 +394,7 @@ class _StructureImportScreenState extends State<StructureImportScreen> {
 
       _showCustomSnackBar(
         context,
-        'Unable to create project folder: $e',
+        AppLocalizations.of(context).t('couldNotCreateProject', {'error': '$e'}),
         backgroundColor: const Color(0xFF9E3434),
         icon: Icons.error_outline,
       );
@@ -439,8 +440,8 @@ class _StructureImportScreenState extends State<StructureImportScreen> {
                     ),
                   ),
                   const SizedBox(height: 22),
-                  Text(
-                    '$projectName project folder successfully created.',
+                  LText(
+                    AppLocalizations.of(context).t('projectCreated', {'projectName': projectName}),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: AppColors.textPrimary,
@@ -450,7 +451,7 @@ class _StructureImportScreenState extends State<StructureImportScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text(
+                  LText(
                     projectPath,
                     textAlign: TextAlign.center,
                     maxLines: 2,
@@ -479,7 +480,7 @@ class _StructureImportScreenState extends State<StructureImportScreen> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                            child: const Text(
+                            child: const LText(
                               'Dismiss',
                               style: TextStyle(fontWeight: FontWeight.w600),
                             ),
@@ -506,7 +507,7 @@ class _StructureImportScreenState extends State<StructureImportScreen> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                            child: const Text(
+                            child: const LText(
                               'Open Item Location',
                               textAlign: TextAlign.center,
                               style: TextStyle(fontWeight: FontWeight.w600),
@@ -565,13 +566,13 @@ class _StructureImportScreenState extends State<StructureImportScreen> {
         leading: Padding(
           padding: const EdgeInsets.only(left: 12),
           child: IconButton(
-            tooltip: 'Back',
+            tooltip: AppLocalizations.of(context).display('Back'),
             icon: const Icon(Icons.arrow_back_rounded, size: 20),
             color: AppColors.textSecondary,
             onPressed: _isProcessing ? null : () => context.go('/'),
           ),
         ),
-        title: const Text(
+        title: const LText(
           'Import Project Structure',
           style: TextStyle(
             color: AppColors.textPrimary,
@@ -615,11 +616,10 @@ class _StructureImportScreenState extends State<StructureImportScreen> {
                       color: Colors.black,
                     ),
                     cursorColor: AppColors.primary,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       filled: true,
                       fillColor: Colors.white,
-                      hintText:
-                          'Paste your project structure here...\n\n'
+                      hintText: AppLocalizations.of(context).t('pasteProjectStructure') +
                           'my_project/\n'
                           '├── lib/\n'
                           '│   └── main.dart\n'
@@ -667,7 +667,7 @@ class _StructureImportScreenState extends State<StructureImportScreen> {
                 ),
               ),
               const SizedBox(height: 9),
-              Text(
+              LText(
                 _statusMessage,
                 style: const TextStyle(
                   color: AppColors.textMuted,
@@ -721,7 +721,7 @@ class _Header extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        LText(
           message,
           style: const TextStyle(
             color: Colors.white,
@@ -730,7 +730,7 @@ class _Header extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 5),
-        Text(
+        LText(
           'Supports ASCII trees and indented folder structures.',
           style: TextStyle(color: Colors.white, fontSize: 11),
         ),
@@ -771,7 +771,7 @@ class _TargetLocation extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                const LText(
                   'Project location',
                   style: TextStyle(
                     color: Color(0xFF72B5F2),
@@ -780,7 +780,7 @@ class _TargetLocation extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                LText(
                   path,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -793,7 +793,7 @@ class _TargetLocation extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           IconButton(
-            tooltip: 'Change location',
+            tooltip: AppLocalizations.of(context).display('Change location'),
             visualDensity: VisualDensity.compact,
             onPressed: onClear,
             icon: const Icon(
@@ -841,7 +841,7 @@ class _ActionBar extends StatelessWidget {
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
           ),
-          child: const Text('Cancel', style: TextStyle(color: Colors.white)),
+          child: const LText('Cancel', style: TextStyle(color: Colors.white)),
         ),
         const Spacer(),
         OutlinedButton.icon(
@@ -860,7 +860,7 @@ class _ActionBar extends StatelessWidget {
             size: 18,
             color: Colors.white,
           ),
-          label: const Text(
+          label: const LText(
             'Import File',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
           ),
@@ -896,7 +896,7 @@ class _ActionBar extends StatelessWidget {
                       : Icons.folder_open_outlined,
                   size: 18,
                 ),
-          label: Text(
+          label: LText(
             isProcessing
                 ? 'Creating Project Folder...'
                 : hasTarget
@@ -927,7 +927,7 @@ class _GuidelineRow extends StatelessWidget {
         Icon(icon, size: 16, color: AppColors.textMuted),
         const SizedBox(width: 9),
         Expanded(
-          child: Text(
+          child: LText(
             text,
             style: const TextStyle(
               color: AppColors.textSecondary,
@@ -939,3 +939,4 @@ class _GuidelineRow extends StatelessWidget {
     );
   }
 }
+

@@ -25,6 +25,8 @@ import 'preview/svg_preview.dart';
 import 'preview/text_preview.dart';
 import 'preview/unsupported_preview.dart';
 
+import '../../../app/localization/app_localizations.dart';
+
 class FilePreviewPanel extends StatefulWidget {
   final FileNode? selectedNode;
   final FileReaderResult? previewResult;
@@ -45,9 +47,9 @@ class _FilePreviewPanelState extends State<FilePreviewPanel> {
   @override
   Widget build(BuildContext context) {
     if (widget.selectedNode == null) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.visibility_outlined,
-        message: 'No file selected',
+        message: AppLocalizations.of(context).display('No file selected'),
         subMessage:
             'Select a file from the directory tree to inspect its contents.',
       );
@@ -124,7 +126,7 @@ class _PreviewHeader extends StatelessWidget {
                 Row(
                   children: [
                     Flexible(
-                      child: Text(
+                      child: LText(
                         node.name,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -144,12 +146,12 @@ class _PreviewHeader extends StatelessWidget {
                         color: Colors.white12,
                         borderRadius: BorderRadius.circular(5),
                       ),
-                      child: const Text(''),
+                      child: const LText(''),
                     ),
                   ],
                 ),
                 const SizedBox(height: 3),
-                Text(
+                LText(
                   node.path,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -209,7 +211,7 @@ class _CopyButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      tooltip: 'Copy file content',
+      tooltip: AppLocalizations.of(context).display('Copy file content'),
       onPressed: () async {
         final messenger = ScaffoldMessenger.of(context);
 
@@ -240,7 +242,7 @@ class _CopyButton extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 const Expanded(
-                  child: Text(
+                  child: LText(
                     'File content copied to clipboard.',
                     style: TextStyle(
                       color: Colors.white,
@@ -318,7 +320,7 @@ class _PreviewContent extends StatelessWidget {
     return codeExtensions.contains(ext);
   }
 
-  String _filterContent(String input) {
+  String _filterContent(String input, BuildContext context) {
     if (searchQuery.isEmpty) return input;
 
     final query = searchQuery.toLowerCase();
@@ -328,7 +330,9 @@ class _PreviewContent extends StatelessWidget {
         .toList();
 
     if (matchingLines.isEmpty) {
-      return 'No lines found matching "$searchQuery".';
+      return AppLocalizations.of(
+        context,
+      ).t('noLinesFound', {'query': searchQuery});
     }
 
     return matchingLines.join('\n');
@@ -378,7 +382,9 @@ class _PreviewContent extends StatelessWidget {
           }
           if (snapshot.hasError || !snapshot.hasData) {
             return _PreviewError(
-              message: 'Failed to read file.',
+              message: AppLocalizations.of(
+                context,
+              ).display('Failed to read file.'),
               details: snapshot.error?.toString() ?? 'Unknown error',
             );
           }
@@ -387,12 +393,13 @@ class _PreviewContent extends StatelessWidget {
             snapshot.data!,
             isCode,
             preferences,
+            type,
           );
         },
       );
     }
 
-    return _renderTextContent(context, result!, isCode, preferences);
+    return _renderTextContent(context, result!, isCode, preferences, type);
   }
 
   Widget _renderTextContent(
@@ -400,6 +407,7 @@ class _PreviewContent extends StatelessWidget {
     FileReaderResult fileResult,
     bool isCode,
     AppPreferences preferences,
+    PreviewType type,
   ) {
     if (fileResult.isLargeFile) {
       return const UnsupportedPreview(
@@ -408,12 +416,10 @@ class _PreviewContent extends StatelessWidget {
     }
 
     if (fileResult.isBinary) {
-      return UnsupportedPreview(
-        label: '${type.label} preview is not available.',
-      );
+      return UnsupportedPreview(label: type.label);
     }
 
-    final displayContent = _filterContent(fileResult.content);
+    final displayContent = _filterContent(fileResult.content, context);
 
     try {
       if (isCode) {
@@ -439,7 +445,7 @@ class _PreviewContent extends StatelessWidget {
       }
     } catch (error) {
       return _PreviewError(
-        message: 'Preview failed safely.',
+        message: AppLocalizations.of(context).display('Preview failed safely.'),
         details: error.toString(),
       );
     }
@@ -512,7 +518,7 @@ class _PreviewError extends StatelessWidget {
           children: [
             Icon(Icons.error_outline, size: 52, color: theme.colorScheme.error),
             const SizedBox(height: 14),
-            Text(
+            LText(
               message,
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),

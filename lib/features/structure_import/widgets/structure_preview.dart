@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/localization/app_localizations.dart';
 class StructurePreview extends StatelessWidget {
   final String structure;
 
@@ -32,7 +33,7 @@ class StructurePreview extends StatelessWidget {
                 color: Color(0xFF6B7280),
               ),
               const SizedBox(height: 12),
-              const Text(
+              const LText(
                 'Structure Preview',
                 style: TextStyle(
                   color: Colors.black,
@@ -41,7 +42,7 @@ class StructurePreview extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              const LText(
                 'Paste a folder structure to preview it here.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -83,3 +84,4 @@ class StructurePreview extends StatelessWidget {
     );
   }
 }
+

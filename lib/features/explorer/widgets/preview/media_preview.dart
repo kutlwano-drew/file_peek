@@ -5,6 +5,7 @@ import 'package:media_kit_video/media_kit_video.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/services/app_preferences.dart';
 
+import '../../../../app/localization/app_localizations.dart';
 class MediaPreview extends StatefulWidget {
   final String path;
   final bool video;
@@ -91,8 +92,8 @@ class _MediaPreviewState extends State<MediaPreview> {
     if (_isExceedingLimit) {
       final limit = context.read<AppPreferences>().videoLimitMB;
       return Center(
-        child: Text(
-          'Video exceeds the configured preview limit of $limit MB.',
+        child: LText(
+          AppLocalizations.of(context).t('videoPreviewLimit', {'limit': '$limit'}),
           style: const TextStyle(color: Colors.white),
         ),
       );
@@ -154,7 +155,7 @@ class _MediaPreviewState extends State<MediaPreview> {
                   const SizedBox(height: 24),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 32.0),
-                    child: Text(
+                    child: LText(
                       fileName,
                       textAlign: TextAlign.center,
                       maxLines: 2,
@@ -243,7 +244,7 @@ class _MediaPreviewState extends State<MediaPreview> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
+                              LText(
                                 _formatDuration(
                                   _isSeeking
                                       ? Duration(
@@ -256,7 +257,7 @@ class _MediaPreviewState extends State<MediaPreview> {
                                   fontSize: 12,
                                 ),
                               ),
-                              Text(
+                              LText(
                                 _formatDuration(duration),
                                 style: const TextStyle(
                                   color: Colors.white70,

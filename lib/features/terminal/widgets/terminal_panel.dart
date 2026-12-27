@@ -5,6 +5,7 @@ import 'terminal_toolbar.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 
+import '../../../app/localization/app_localizations.dart';
 class TerminalPanel extends StatelessWidget {
   final String currentDirectory;
   final VoidCallback onClose;
@@ -54,7 +55,7 @@ class TerminalPanel extends StatelessWidget {
                   color: AppColors.surfaceDark,
                   child: Row(
                     children: [
-                      const Text(
+                      const LText(
                         '\$',
                         style: TextStyle(
                           color: AppColors.primary,
@@ -70,9 +71,10 @@ class TerminalPanel extends StatelessWidget {
                             fontSize: 11,
                             color: AppColors.textPrimary,
                           ),
-                          decoration: const InputDecoration(
-                            hintText:
-                                'Type command (e.g., git status, npm test)...',
+                          decoration: InputDecoration(
+                            hintText: AppLocalizations.of(context).display(
+                              'Type command (e.g., git status, npm test)...',
+                            ),
                             hintStyle: TextStyle(
                               color: AppColors.textMuted,
                               fontSize: 11,
@@ -90,7 +92,7 @@ class TerminalPanel extends StatelessWidget {
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                  content: const Text(
+                                  content: const LText(
                                     'Please select a directory first',
                                     style: TextStyle(
                                       color: Colors.white,
@@ -124,3 +126,4 @@ class TerminalPanel extends StatelessWidget {
     );
   }
 }
+

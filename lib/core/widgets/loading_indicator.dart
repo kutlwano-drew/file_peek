@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
+import '../../app/localization/app_localizations.dart';
 class LoadingIndicator extends StatelessWidget {
   final String? message;
   final String mode;
@@ -26,7 +27,7 @@ class LoadingIndicator extends StatelessWidget {
           children: [
             widget,
             const SizedBox(height: 18),
-            Text(
+            LText(
               message ?? 'Working…',
               textAlign: TextAlign.center,
               style: const TextStyle(fontWeight: FontWeight.w600),
@@ -37,3 +38,4 @@ class LoadingIndicator extends StatelessWidget {
     );
   }
 }
+

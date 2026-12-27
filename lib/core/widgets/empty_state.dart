@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_spacing.dart';
 
+import '../../app/localization/app_localizations.dart';
 class EmptyState extends StatelessWidget {
   final IconData icon;
   final String message;
@@ -33,7 +34,7 @@ class EmptyState extends StatelessWidget {
               color: foregroundColor,
             ),
             const SizedBox(height: AppSpacing.md),
-            Text(
+            LText(
               message,
               style: TextStyle(
                 color: foregroundColor,
@@ -44,7 +45,7 @@ class EmptyState extends StatelessWidget {
             ),
             if (subMessage != null) ...[
               const SizedBox(height: AppSpacing.xs),
-              Text(
+              LText(
                 subMessage!,
                 style: TextStyle(
                   color: foregroundColor,
@@ -63,3 +64,4 @@ class EmptyState extends StatelessWidget {
     );
   }
 }
+

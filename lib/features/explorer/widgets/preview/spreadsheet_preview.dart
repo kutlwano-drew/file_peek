@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:excel/excel.dart' hide Border;
 import 'package:flutter/material.dart';
 
+import '../../../../app/localization/app_localizations.dart';
 class SpreadsheetPreview extends StatefulWidget {
   final String path;
 
@@ -185,11 +186,14 @@ class _SpreadsheetPreviewState extends State<SpreadsheetPreview> {
     }
 
     if (_error != null) {
+      final errorTitle = AppLocalizations.of(context).display(
+        'Spreadsheet could not be displayed.',
+      );
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
-          child: Text(
-            'Spreadsheet could not be displayed.\n$_error',
+          child: LText(
+            '$errorTitle\n$_error',
             textAlign: TextAlign.center,
             style: const TextStyle(color: Colors.red),
           ),
@@ -198,7 +202,7 @@ class _SpreadsheetPreviewState extends State<SpreadsheetPreview> {
     }
 
     if (_book == null || _book!.tables.isEmpty) {
-      return const Center(child: Text('Spreadsheet contains no sheets.'));
+      return const Center(child: LText('Spreadsheet contains no sheets.'));
     }
 
     final sheet = _book!.tables[_activeSheetName];
@@ -263,7 +267,7 @@ class _SpreadsheetPreviewState extends State<SpreadsheetPreview> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  const LText(
                     'fx',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
@@ -288,7 +292,7 @@ class _SpreadsheetPreviewState extends State<SpreadsheetPreview> {
                         borderRadius: BorderRadius.circular(2),
                         border: Border.all(color: const Color(0xFFCCCCCC)),
                       ),
-                      child: Text(
+                      child: LText(
                         selectedCellData != null ? '$selectedCellData' : '',
                         style: const TextStyle(
                           fontSize: 12,
@@ -369,7 +373,7 @@ class _SpreadsheetPreviewState extends State<SpreadsheetPreview> {
                                           ),
                                         ),
                                       ),
-                                      child: Text(
+                                      child: LText(
                                         _getColumnLabel(col),
                                         style: TextStyle(
                                           fontSize: 11,
@@ -417,7 +421,7 @@ class _SpreadsheetPreviewState extends State<SpreadsheetPreview> {
                                                   ),
                                                 ),
                                               ),
-                                              child: Text(
+                                              child: LText(
                                                 '${row + 1}',
                                                 style: TextStyle(
                                                   fontSize: 11,
@@ -485,7 +489,7 @@ class _SpreadsheetPreviewState extends State<SpreadsheetPreview> {
                                                               ),
                                                             ),
                                                     ),
-                                                    child: Text(
+                                                    child: LText(
                                                       cell?.value != null
                                                           ? '${cell!.value}'
                                                           : '',
@@ -575,7 +579,7 @@ class _SpreadsheetPreviewState extends State<SpreadsheetPreview> {
                                   ),
                                 ),
                               ),
-                              child: Text(
+                              child: LText(
                                 sheetName,
                                 style: TextStyle(
                                   fontSize: 12,

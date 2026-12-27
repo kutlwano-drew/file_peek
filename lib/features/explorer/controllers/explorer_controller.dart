@@ -12,6 +12,7 @@ import '../../../core/services/app_preferences.dart';
 import '../../export/dialogs/export_project_dialog.dart';
 import '../../export/dialogs/export_tree_dialog.dart';
 
+import '../../../app/localization/app_localizations.dart';
 class ExplorerController extends ChangeNotifier {
   FileNode? _rootNode, _selectedFileNode;
   FileReaderResult? _filePreviewResult;
@@ -38,13 +39,13 @@ class ExplorerController extends ChangeNotifier {
     try {
       final path = await FilePicker.getDirectoryPath();
       if (path == null) return;
-      _setLoading(true, 'Scanning directory structure…');
+      _setLoading(true, AppLocalizations.of(c).t('scanningDirectory'));
       final r = await DirectoryScanner.scanDirectory(
         path,
         includeHidden: prefs.includeHidden,
         maxDepth: prefs.maxDepth,
         onProgress: (p) {
-          _loadingMessage = 'Scanning: ${p.split(Platform.pathSeparator).last}';
+          _loadingMessage = AppLocalizations.of(c).t('scanningFile', {'name': p.split(Platform.pathSeparator).last});
           notifyListeners();
         },
       );
@@ -55,7 +56,7 @@ class ExplorerController extends ChangeNotifier {
       _searchQuery = '';
       _searchResults = [];
     } catch (e) {
-      _showError(c, 'Failed to open directory: $e');
+      _showError(c, AppLocalizations.of(c).t('failedOpenDirectory', {'error': '$e'}));
     } finally {
       _setLoading(false, null);
     }
@@ -64,7 +65,7 @@ class ExplorerController extends ChangeNotifier {
   Future<void> refreshCurrentDirectory(BuildContext c) async {
     if (_rootNode == null) return;
     try {
-      _setLoading(true, 'Refreshing directory…');
+      _setLoading(true, AppLocalizations.of(c).t('refreshingDirectory'));
       final r = await DirectoryScanner.scanDirectory(
         _rootNode!.path,
         includeHidden: c.read<AppPreferences>().includeHidden,
@@ -72,9 +73,9 @@ class ExplorerController extends ChangeNotifier {
       );
       _rootNode = r.rootNode;
       _statistics = r.stats;
-      _showSuccess(c, 'Directory refreshed');
+      _showSuccess(c, AppLocalizations.of(c).t('directoryRefreshed'));
     } catch (e) {
-      _showError(c, 'Refresh failed: $e');
+      _showError(c, AppLocalizations.of(c).t('refreshFailed', {'error': '$e'}));
     } finally {
       _setLoading(false, null);
     }
@@ -88,7 +89,7 @@ class ExplorerController extends ChangeNotifier {
     }
     _selectedFileNode = n;
     _filePreviewResult = null;
-    _setLoading(true, 'Loading file preview…');
+    _setLoading(true, AppLocalizations.of(c).t('loadingFilePreview'));
     try {
       _filePreviewResult = await FileReader.readFile(n.path);
     } catch (e) {
@@ -100,7 +101,7 @@ class ExplorerController extends ChangeNotifier {
         wordCount: 0,
         charCount: 0,
       );
-      _showError(c, 'Unable to read ${n.name}: $e');
+      _showError(c, AppLocalizations.of(c).t('unableReadNamedFile', {'name': n.name, 'error': '$e'}));
     } finally {
       _setLoading(false, null);
     }
@@ -151,7 +152,7 @@ class ExplorerController extends ChangeNotifier {
       return;
     }
 
-    final message = _friendlyMessage(m);
+    final message = AppLocalizations.of(c).display(_friendlyMessage(m));
 
     final width = MediaQuery.sizeOf(c).width * 0.5;
 
@@ -176,7 +177,7 @@ class ExplorerController extends ChangeNotifier {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
+                child: LText(
                   message,
                   style: const TextStyle(
                     color: Colors.white,
@@ -196,7 +197,7 @@ class ExplorerController extends ChangeNotifier {
       return;
     }
 
-    final message = _friendlyMessage(m);
+    final message = AppLocalizations.of(c).display(_friendlyMessage(m));
 
     final width = MediaQuery.sizeOf(c).width * 0.5;
 
@@ -221,7 +222,7 @@ class ExplorerController extends ChangeNotifier {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
+                child: LText(
                   message,
                   style: const TextStyle(
                     color: Colors.white,
@@ -272,3 +273,4 @@ class ExplorerController extends ChangeNotifier {
     }
   }
 }
+

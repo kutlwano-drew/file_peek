@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../app/localization/app_localizations.dart';
 
 class StructureInput extends StatelessWidget {
   final TextEditingController controller;
@@ -24,8 +25,7 @@ class StructureInput extends StatelessWidget {
         color: Colors.black,
       ),
       decoration: InputDecoration(
-        hintText:
-            'Paste your folder structure here (e.g. ASCII tree or indented paths)...\n\n'
+        hintText: AppLocalizations.of(context).t('pasteFolderStructure') +
             'my_project/\n'
             '├── lib/\n'
             '│   └── main.dart\n'

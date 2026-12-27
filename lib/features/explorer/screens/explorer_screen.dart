@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app/localization/app_localizations.dart';
 import '../../../core/services/app_preferences.dart';
 import '../../../core/widgets/app_dialogs.dart';
 import '../../../core/widgets/loading_indicator.dart';
@@ -15,6 +14,7 @@ import '../widgets/status_bar.dart';
 import '../widgets/toolbar.dart';
 import '../widgets/tree_panel.dart';
 
+import '../../../app/localization/app_localizations.dart';
 class ExplorerScreen extends StatelessWidget {
   const ExplorerScreen({
     super.key,

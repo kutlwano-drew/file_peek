@@ -3,6 +3,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 
+import '../../../app/localization/app_localizations.dart';
 class Toolbar extends StatelessWidget {
   final VoidCallback onSelectFolder;
   final VoidCallback onRefresh;
@@ -51,7 +52,7 @@ class Toolbar extends StatelessWidget {
                   size: AppSpacing.iconSizeMedium,
                   color: Colors.white,
                 ),
-                tooltip: 'Refresh Folder (F5)',
+                tooltip: AppLocalizations.of(context).display('Refresh Folder (F5)'),
                 onPressed: hasActiveFolder ? onRefresh : null,
                 color: Colors.white,
                 disabledColor: Colors.white38,
@@ -82,7 +83,7 @@ class Toolbar extends StatelessWidget {
                   size: 16,
                   color: Colors.white,
                 ),
-                label: const Text(
+                label: const LText(
                   'Export Tree',
                   style: TextStyle(
                     fontSize: 12,
@@ -112,7 +113,7 @@ class Toolbar extends StatelessWidget {
                   size: 16,
                   color: Colors.white,
                 ),
-                label: const Text(
+                label: const LText(
                   'Export Project',
                   style: TextStyle(
                     fontSize: 12,
@@ -137,7 +138,7 @@ class Toolbar extends StatelessWidget {
                   size: 18,
                   color: Colors.white,
                 ),
-                label: const Text(
+                label: const LText(
                   'Import Structure',
                   style: TextStyle(
                     fontSize: 12,
@@ -154,4 +155,5 @@ class Toolbar extends StatelessWidget {
     );
   }
 }
+
 

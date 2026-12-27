@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../../../app/localization/app_localizations.dart';
 class ImagePreview extends StatelessWidget {
   final String path;
 
@@ -37,7 +38,7 @@ class _Error extends StatelessWidget {
   Widget build(BuildContext c) => Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(
+          child: LText(
             text,
             textAlign: TextAlign.center,
           ),

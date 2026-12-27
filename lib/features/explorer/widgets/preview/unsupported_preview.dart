@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/localization/app_localizations.dart';
 class UnsupportedPreview extends StatelessWidget {
   final String label;
 
@@ -18,12 +19,12 @@ class UnsupportedPreview extends StatelessWidget {
               size: 64,
             ),
             const SizedBox(height: 16),
-            Text(
-              '$label preview is not available.',
+            LText(
+              AppLocalizations.of(c).t('unsupportedPreview', {'label': AppLocalizations.of(c).display(label)}),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
-            const Text(
+            const LText(
               'The file remains safely accessible on disk.',
               textAlign: TextAlign.center,
             ),
